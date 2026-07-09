@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Buckwheat — spend wisely</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1C1712;
+    --surface:#241C15;
+    --surface-2:#332818;
+    --surface-3:#3E301C;
+    --accent:#C88A3E;
+    --accent-soft:rgba(200,138,62,0.16);
+    --good:#8DA86A;
+    --good-soft:rgba(141,168,106,0.16);
+    --danger:#C1503D;
+    --danger-soft:rgba(193,80,61,0.18);
+    --text:#F2E9DC;
+    --text-dim:rgba(242,233,220,0.56);
+    --text-faint:rgba(242,233,220,0.32);
+    --border:rgba(242,233,220,0.09);
+    --shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+  [data-theme="light"]{
+    --bg:#F6F0E4;
+    --surface:#FFFFFF;
+    --surface-2:#EFE6D3;
+    --surface-3:#E6D9BE;
+    --accent:#B87A2E;
+    --accent-soft:rgba(184,122,46,0.12);
+    --good:#5F7A44;
+    --good-soft:rgba(95,122,68,0.12);
+    --danger:#B14332;
+    --danger-soft:rgba(177,67,50,0.12);
+    --text:#241C13;
+    --text-dim:rgba(36,28,19,0.6);
+    --text-faint:rgba(36,28,19,0.36);
+    --border:rgba(36,28,19,0.08);
+    --shadow: 0 20px 50px rgba(60,45,20,0.12);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    overflow:hidden; position:fixed; inset:0;
+    transition:background .4s ease, color .4s ease;
+  }
+  #app{ position:relative; height:100%; width:100%; max-width:520px; margin:0 auto; overflow:hidden; }
+
+  /* ---------- ambient grain texture ---------- */
+  .grain{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .grain i{
+    position:absolute; width:10px; height:12px; opacity:.08;
+    background:var(--accent);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    animation: drift 14s ease-in-out infinite;
+  }
+  [data-theme="light"] .grain i{ opacity:.10; }
+  @keyframes drift{
+    0%,100%{ transform:translateY(0) rotate(0deg); }
+    50%{ transform:translateY(-18px) rotate(12deg); }
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between;
+    padding:18px 20px 8px;
+  }
+  .icon-btn{
+    width:40px; height:40px; border-radius:50%; border:none; background:var(--surface-2);
+    color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer;
+    transition:background .2s, transform .15s;
+  }
+  .icon-btn:active{ transform:scale(.92); }
+  .period-pill{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.06em;
+    color:var(--text-dim); background:var(--surface-2); padding:8px 14px; border-radius:999px;
+    text-transform:uppercase;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:6vh 24px 0;
+    height:44vh;
+  }
+  .hero-label{
+    font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-dim); font-weight:500;
+    margin-bottom:14px;
+  }
+  .hero-amount{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-variant-numeric:tabular-nums;
+    font-size:min(20vw,86px); line-height:1; letter-spacing:-.02em;
+    display:flex; align-items:flex-start; gap:2px; color:var(--text);
+    transition:color .25s ease;
+  }
+  .hero-amount.over{ color:var(--danger); }
+  .hero-amount .cur{ font-size:0.4em; margin-top:0.18em; color:var(--text-dim); font-family:'Inter',sans-serif; font-weight:600; }
+  .hero-sub{ margin-top:16px; font-size:14px; color:var(--text-dim); }
+  .hero-sub b{ color:var(--text); font-weight:600; }
+  .progress-track{
+    margin-top:22px; width:100%; max-width:280px; height:5px; border-radius:99px; background:var(--surface-2); overflow:hidden;
+  }
+  .progress-fill{ height:100%; background:var(--accent); border-radius:99px; transition:width .4s ease; }
+
+  /* ---------- sheet handle / bottom summary ---------- */
+  .summary-row{
+    position:relative; z-index:2; display:flex; justify-content:space-around;
+    padding:10px 16px; margin:0 20px; background:var(--surface); border-radius:20px; box-shadow:var(--shadow);
+  }
+  .summary-item{ text-align:center; padding:6px 8px; }
+  .summary-item .val{ font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:600; }
+  .summary-item .lbl{ font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint); margin-top:2px; }
+
+  .sheet-handle-wrap{
+    position:relative; z-index:2; display:flex; justify-content:center; padding:14px 0 6px; cursor:grab;
+  }
+  .sheet-handle{ width:40px; height:5px; border-radius:99px; background:var(--surface-3); }
+  .sheet-hint{ text-align:center; font-size:11px; color:var(--text-faint); letter-spacing:.04em; margin-bottom:4px;}
+
+  /* ---------- history sheet ---------- */
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:5;
+    height:78%; background:var(--surface); border-radius:26px 26px 0 0;
+    box-shadow:0 -20px 60px rgba(0,0,0,0.35);
+    transform:translateY(100%); transition:transform .32s cubic-bezier(.22,1,.36,1);
+    display:flex; flex-direction:column;
+  }
+  .sheet.open{ transform:translateY(0); }
+  .sheet-top{ display:flex; justify-content:center; padding:12px 0 4px; }
+  .sheet-title{ display:flex; align-items:center; justify-content:space-between; padding:4px 22px 12px; }
+  .sheet-title h2{ font-family:'Fraunces',serif; font-size:20px; font-weight:600; margin:0; }
+  .sheet-list{ flex:1; overflow-y:auto; padding:0 14px 90px; -webkit-overflow-scrolling:touch; }
+  .day-group-label{
+    font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint);
+    padding:14px 10px 6px; display:flex; justify-content:space-between;
+  }
+  .txn-row{
+    display:flex; align-items:center; gap:12px; padding:12px 10px; border-radius:14px;
+    transition:background .15s;
+  }
+  .txn-row:active{ background:var(--surface-2); }
+  .txn-tri{ width:9px; height:9px; flex:none; background:var(--accent); clip-path:polygon(50% 0%,100% 100%,0% 100%); }
+  .txn-body{ flex:1; min-width:0; }
+  .txn-comment{ font-size:14px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .txn-time{ font-size:11px; color:var(--text-faint); font-family:'JetBrains Mono',monospace; margin-top:2px; }
+  .txn-amount{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; white-space:nowrap; }
+  .empty-state{ text-align:center; padding:60px 30px; color:var(--text-faint); }
+  .empty-state .tri-big{ width:22px; height:22px; margin:0 auto 14px; background:var(--text-faint); clip-path:polygon(50% 0%,100% 100%,0% 100%); opacity:.5; }
+
+  /* ---------- FAB ---------- */
+  .fab{
+    position:absolute; z-index:6; right:24px; bottom:28px;
+    width:64px; height:64px; border-radius:50%; border:none; background:var(--accent);
+    color:#1C1712; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 12px 28px rgba(200,138,62,0.4); cursor:pointer;
+    transition:transform .15s;
+  }
+  [data-theme="light"] .fab{ color:#FFF8EE; }
+  .fab:active{ transform:scale(.92); }
+
+  /* ---------- entry overlay (keypad) ---------- */
+  .entry{
+    position:absolute; inset:0; z-index:10; background:var(--bg);
+    display:flex; flex-direction:column;
+    transform:translateY(100%); transition:transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  .entry.open{ transform:translateY(0); }
+  .entry-top{ display:flex; align-items:center; justify-content:space-between; padding:18px 18px 0; }
+  .entry-preview{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 24px; }
+  .entry-preview-label{ font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px;}
+  .entry-remaining{ font-family:'Space Grotesk',sans-serif; font-size:15px; color:var(--text-dim); margin-bottom:18px; }
+  .entry-remaining b{ color:var(--good); }
+  .entry-remaining.neg b{ color:var(--danger); }
+  .entry-amount{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:min(15vw,64px); font-variant-numeric:tabular-nums; }
+  .entry-comment{
+    width:100%; max-width:320px; margin-top:18px; background:var(--surface-2); border:none; border-radius:14px;
+    padding:12px 16px; color:var(--text); font-family:'Inter',sans-serif; font-size:14px; text-align:center;
+  }
+  .entry-comment::placeholder{ color:var(--text-faint); }
+  .keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); padding-bottom:env(safe-area-inset-bottom); }
+  .key{
+    background:var(--bg); border:none; color:var(--text); font-family:'Space Grotesk',sans-serif; font-size:24px;
+    padding:20px 0; cursor:pointer; user-select:none;
+  }
+  .key:active{ background:var(--surface-2); }
+  .key.confirm{ background:var(--accent); color:#1C1712; font-size:20px; font-weight:600; font-family:'Inter',sans-serif; }
+  [data-theme="light"] .key.confirm{ color:#FFF8EE; }
+  .key.back svg{ width:22px; height:22px; }
+
+  /* ---------- onboarding ---------- */
+  .onboard{ position:absolute; inset:0; z-index:20; background:var(--bg); display:flex; flex-direction:column; padding:8vh 26px 26px; overflow-y:auto; }
+  .onboard h1{ font-family:'Fraunces',serif; font-size:32px; font-weight:600; margin:0 0 6px; }
+  .onboard p.tag{ color:var(--text-dim); font-size:14px; margin:0 0 40px; line-height:1.5; }
+  .field-label{ font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint); margin-bottom:8px; display:block; }
+  .field{
+    background:var(--surface-2); border:none; border-radius:14px; padding:16px; width:100%; color:var(--text);
+    font-family:'Space Grotesk',sans-serif; font-size:20px; margin-bottom:22px;
+  }
+  .field.small{ font-family:'Inter',sans-serif; font-size:15px; }
+  .chip-row{ display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap; }
+  .chip{
+    padding:9px 16px; border-radius:99px; background:var(--surface-2); color:var(--text-dim); border:none;
+    font-size:13px; font-family:'Inter',sans-serif; cursor:pointer;
+  }
+  .chip.active{ background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  .primary-btn{
+    margin-top:auto; background:var(--accent); color:#1C1712; border:none; border-radius:16px; padding:17px;
+    font-size:16px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  [data-theme="light"] .primary-btn{ color:#FFF8EE; }
+  .ghost-btn{
+    background:none; border:1px solid var(--border); color:var(--text); border-radius:16px; padding:15px;
+    font-size:15px; font-family:'Inter',sans-serif; cursor:pointer; margin-top:10px;
+  }
+
+  /* ---------- action popover ---------- */
+  .overlay-dim{ position:absolute; inset:0; background:rgba(0,0,0,0.5); z-index:8; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .overlay-dim.show{ opacity:1; pointer-events:auto; }
+  .popover{
+    position:absolute; z-index:9; left:20px; right:20px; bottom:-220px; background:var(--surface); border-radius:20px;
+    padding:18px; box-shadow:var(--shadow); transition:bottom .25s cubic-bezier(.22,1,.36,1);
+  }
+  .popover.show{ bottom:24px; }
+  .popover h3{ font-family:'Fraunces',serif; margin:0 0 4px; font-size:18px; }
+  .popover .sub{ color:var(--text-dim); font-size:13px; margin-bottom:16px; }
+  .popover-row{ display:flex; gap:10px; }
+  .pop-btn{ flex:1; padding:13px; border-radius:12px; border:none; font-size:14px; font-weight:500; cursor:pointer; font-family:'Inter',sans-serif; }
+  .pop-btn.edit{ background:var(--surface-2); color:var(--text); }
+  .pop-btn.delete{ background:var(--danger-soft); color:var(--danger); }
+
+  /* ---------- settings ---------- */
+  .settings-panel{
+    position:absolute; inset:0; z-index:15; background:var(--bg); transform:translateX(100%);
+    transition:transform .3s cubic-bezier(.22,1,.36,1); display:flex; flex-direction:column;
+  }
+  .settings-panel.open{ transform:translateX(0); }
+  .settings-head{ display:flex; align-items:center; gap:14px; padding:20px 20px 10px; }
+  .settings-head h2{ font-family:'Fraunces',serif; font-size:20px; margin:0; font-weight:600; }
+  .settings-body{ padding:10px 22px; overflow-y:auto; flex:1; }
+  .setting-row{ display:flex; align-items:center; justify-content:space-between; padding:16px 0; border-bottom:1px solid var(--border); }
+  .setting-row .lbl{ font-size:15px; }
+  .setting-row .sub{ font-size:12px; color:var(--text-faint); margin-top:2px; }
+  .switch{ width:46px; height:26px; border-radius:99px; background:var(--surface-2); position:relative; cursor:pointer; flex:none; }
+  .switch.on{ background:var(--accent); }
+  .switch i{ position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:var(--text); transition:transform .2s; }
+  [data-theme="light"] .switch i{ background:#fff; }
+  .switch.on i{ transform:translateX(20px); }
+
+  /* ---------- finish screen ---------- */
+  .finish{ position:absolute; inset:0; z-index:25; background:var(--bg); display:flex; flex-direction:column; padding:8vh 26px 26px; overflow-y:auto; }
+  .finish h1{ font-family:'Fraunces',serif; font-size:28px; margin:0 0 4px; }
+  .finish p{ color:var(--text-dim); font-size:14px; margin:0 0 30px; }
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:26px; }
+  .stat-card{ background:var(--surface-2); border-radius:16px; padding:16px; }
+  .stat-card .val{ font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:600; }
+  .stat-card .lbl{ font-size:11px; text-transform:uppercase; color:var(--text-faint); letter-spacing:.06em; margin-top:4px; }
+  .bars{ display:flex; align-items:flex-end; gap:4px; height:120px; margin-bottom:30px; }
+  .bar{ flex:1; background:var(--accent); border-radius:4px 4px 0 0; min-height:3px; }
+  .bar.over{ background:var(--danger); }
+
+  ::-webkit-scrollbar{ display:none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="grain" id="grain"></div>
+
+  <!-- MAIN SCREEN -->
+  <div id="mainScreen">
+    <div class="topbar">
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 005 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09A1.65 1.65 0 0015 5a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path></svg>
+      </button>
+      <div class="period-pill" id="periodPill">Day 1 of 30</div>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-label">Safe to spend today</div>
+      <div class="hero-amount" id="heroAmount"><span class="cur" id="curPrefix"></span><span id="heroVal">0</span></div>
+      <div class="hero-sub" id="heroSub">of your total budget remains</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-item"><div class="val" id="sumBudget">0</div><div class="lbl">Budget</div></div>
+      <div class="summary-item"><div class="val" id="sumSpent">0</div><div class="lbl">Spent</div></div>
+      <div class="summary-item"><div class="val" id="sumLeft">0</div><div class="lbl">Days left</div></div>
+    </div>
+
+    <div class="sheet-handle-wrap" id="sheetHandleWrap">
+      <div class="sheet-handle"></div>
+    </div>
+    <div class="sheet-hint">swipe up for history</div>
+  </div>
+
+  <!-- HISTORY SHEET -->
+  <div class="sheet" id="historySheet">
+    <div class="sheet-top" id="sheetDragHandle"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><h2>History</h2><button class="icon-btn" id="closeSheet">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg>
+    </button></div>
+    <div class="sheet-list" id="sheetList"></div>
+  </div>
+
+  <!-- ENTRY / KEYPAD -->
+  <div class="entry" id="entryOverlay">
+    <div class="entry-top">
+      <button class="icon-btn" id="entryClose"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      <div style="width:40px"></div>
+    </div>
+    <div class="entry-preview">
+      <div class="entry-preview-label">New expense</div>
+      <div class="entry-amount"><span id="entryCur"></span><span id="entryVal">0</span></div>
+      <div class="entry-remaining" id="entryRemaining">today after this: <b id="entryRemVal">0</b></div>
+      <input class="entry-comment" id="entryComment" placeholder="Add a note (optional)" maxlength="40">
+    </div>
+    <div class="keypad" id="keypad">
+      <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button>
+      <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button>
+      <button class="key" data-k="7">7</button><button class="key" data-k="8">8</button><button class="key" data-k="9">9</button>
+      <button class="key" data-k=".">.</button><button class="key" data-k="0">0</button>
+      <button class="key back" data-k="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg></button>
+      <button class="key confirm" id="confirmBtn" style="grid-column:1/4;">Add expense</button>
+    </div>
+  </div>
+
+  <!-- ONBOARDING -->
+  <div class="onboard" id="onboard">
+    <h1>Buckwheat</h1>
+    <p class="tag">Set a total budget and a period. Each day's spending limit is recalculated automatically from what's left — so a big day today means leaner days ahead, and saving today means more room tomorrow.</p>
+    <label class="field-label">Total budget</label>
+    <input class="field" id="obBudget" type="number" inputmode="decimal" placeholder="0">
+    <label class="field-label">Currency symbol</label>
+    <input class="field small" id="obCurrency" type="text" maxlength="3" value="$">
+    <label class="field-label">Period</label>
+    <div class="chip-row" id="obChips">
+      <button class="chip" data-days="7">1 week</button>
+      <button class="chip active" data-days="30">1 month</button>
+      <button class="chip" data-days="90">3 months</button>
+      <button class="chip" data-days="custom">Custom end date</button>
+    </div>
+    <input class="field small" id="obEndDate" type="date" style="display:none;">
+    <button class="primary-btn" id="obStart">Start budgeting</button>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-head">
+      <button class="icon-btn" id="settingsBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2>Settings</h2>
+    </div>
+    <div class="settings-body">
+      <div class="setting-row">
+        <div><div class="lbl">Total budget</div><div class="sub">Currently <span id="setBudgetVal">0</span></div></div>
+        <input class="field small" id="setBudget" type="number" inputmode="decimal" style="width:110px; margin:0; padding:10px 12px; font-size:15px;">
+      </div>
+      <div class="setting-row">
+        <div><div class="lbl">End date</div><div class="sub">When this budget period finishes</div></div>
+        <input class="field small" id="setEndDate" type="date" style="width:150px; margin:0; padding:10px 12px; font-size:14px;">
+      </div>
+      <div class="setting-row">
+        <div><div class="lbl">Currency symbol</div></div>
+        <input class="field small" id="setCurrency" type="text" maxlength="3" style="width:60px; margin:0; padding:10px 12px; text-align:center;">
+      </div>
+      <div class="setting-row">
+        <div><div class="lbl">Dark theme</div></div>
+        <div class="switch on" id="themeSwitch"><i></i></div>
+      </div>
+      <button class="ghost-btn" id="saveSettings" style="margin-top:20px;">Save changes</button>
+      <button class="ghost-btn" id="endPeriodBtn" style="color:var(--danger); border-color:var(--danger-soft);">End this budget now</button>
+    </div>
+  </div>
+
+  <!-- FINISH SCREEN -->
+  <div class="finish" id="finishScreen">
+    <h1>Period finished</h1>
+    <p id="finishRange">Here's how it went.</p>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="val" id="finBudget">0</div><div class="lbl">Total budget</div></div>
+      <div class="stat-card"><div class="val" id="finSpent">0</div><div class="lbl">Total spent</div></div>
+      <div class="stat-card"><div class="val" id="finAvg">0</div><div class="lbl">Avg / day</div></div>
+      <div class="stat-card"><div class="val" id="finDiff">0</div><div class="lbl">Left over</div></div>
+    </div>
+    <div class="field-label">Daily spending</div>
+    <div class="bars" id="finBars"></div>
+    <button class="primary-btn" id="finNewBudget">Start a new budget</button>
+  </div>
+
+  <!-- POPOVER for editing/deleting a transaction -->
+  <div class="overlay-dim" id="overlayDim"></div>
+  <div class="popover" id="txnPopover">
+    <h3 id="popAmount">$0.00</h3>
+    <div class="sub" id="popMeta">Today, 12:00</div>
+    <div class="popover-row">
+      <button class="pop-btn edit" id="popEdit">Edit note</button>
+      <button class="pop-btn delete" id="popDelete">Delete</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "buckwheat_state_v1";
+  var state = null;
+  var entryValue = "0";
+  var activePopoverTxnId = null;
+
+  // ---------- utilities ----------
+  function pad(n){ return n<10 ? "0"+n : ""+n; }
+  function toISO(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function todayISO(){ return toISO(new Date()); }
+  function parseISO(s){ var p=s.split("-"); return new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2])); }
+  function daysBetweenInclusive(aISO,bISO){
+    var a=parseISO(aISO), b=parseISO(bISO);
+    return Math.round((b-a)/86400000)+1;
+  }
+  function fmt(n){
+    if(isNaN(n)) n=0;
+    var neg = n < 0;
+    n = Math.abs(n);
+    var s = n.toFixed(2);
+    if(s.endsWith(".00")) s = s.slice(0,-3);
+    else if(s.endsWith("0")) s = s.slice(0,-1);
+    return (neg?"-":"")+s;
+  }
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function load(){
+    try{ var raw = localStorage.getItem(STORAGE_KEY); return raw?JSON.parse(raw):null; }catch(e){ return null; }
+  }
+
+  // ---------- state / budget logic ----------
+  function spentTotal(){
+    var s=0; for(var i=0;i<state.transactions.length;i++) s+=state.transactions[i].amount; return s;
+  }
+  function spentOn(dateISO){
+    var s=0; for(var i=0;i<state.transactions.length;i++) if(state.transactions[i].date===dateISO) s+=state.transactions[i].amount; return s;
+  }
+  function daysLeftFrom(dateISO){
+    return daysBetweenInclusive(dateISO, state.endDate);
+  }
+  function recompute(){
+    if(!state) return;
+    var tISO = todayISO();
+    if(tISO > state.endDate){
+      state.finished = true; save(); return;
+    }
+    if(state.dayStartDate !== tISO){
+      var remaining = state.budget - spentTotal();
+      var daysLeft = daysLeftFrom(tISO);
+      state.dayStartBudget = daysLeft>0 ? remaining/daysLeft : remaining;
+      state.dayStartDate = tISO;
+      save();
+    }
+  }
+  function todayRemaining(){
+    return state.dayStartBudget - spentOn(todayISO());
+  }
+
+  // ---------- theme ----------
+  function applyTheme(){
+    document.body.setAttribute("data-theme", state.theme==="light"?"light":"dark");
+    var sw = document.getElementById("themeSwitch");
+    if(sw) sw.classList.toggle("on", state.theme!=="light");
+  }
+
+  // ---------- grain background ----------
+  function buildGrain(){
+    var g = document.getElementById("grain");
+    g.innerHTML="";
+    for(var i=0;i<14;i++){
+      var t=document.createElement("i");
+      t.style.left = (Math.random()*100)+"%";
+      t.style.top = (Math.random()*90)+"%";
+      t.style.transform = "rotate("+Math.floor(Math.random()*360)+"deg)";
+      t.style.animationDelay = (Math.random()*8)+"s";
+      t.style.animationDuration = (10+Math.random()*10)+"s";
+      g.appendChild(t);
+    }
+  }
+
+  // ---------- rendering: main screen ----------
+  function renderMain(){
+    recompute();
+    if(state.finished){ showFinish(); return; }
+    var rem = todayRemaining();
+    var curSym = state.currency;
+    document.getElementById("curPrefix").textContent = curSym;
+    document.getElementById("heroVal").textContent = fmt(rem);
+    document.getElementById("heroAmount").classList.toggle("over", rem<0);
+    var totalRemaining = state.budget - spentTotal();
+    document.getElementById("heroSub").innerHTML = curSym+fmt(totalRemaining)+" of "+curSym+fmt(state.budget)+" total remains";
+
+    var tISO = todayISO();
+    var totalDays = daysBetweenInclusive(state.startDate, state.endDate);
+    var elapsed = daysBetweenInclusive(state.startDate, tISO);
+    var daysLeft = Math.max(daysLeftFrom(tISO),0);
+    document.getElementById("periodPill").textContent = "Day "+Math.min(elapsed,totalDays)+" of "+totalDays;
+    document.getElementById("progressFill").style.width = Math.min(100,(elapsed/totalDays)*100)+"%";
+
+    document.getElementById("sumBudget").textContent = curSym+fmt(state.budget);
+    document.getElementById("sumSpent").textContent = curSym+fmt(spentTotal());
+    document.getElementById("sumLeft").textContent = daysLeft;
+  }
+
+  // ---------- history sheet ----------
+  function renderHistory(){
+    var list = document.getElementById("sheetList");
+    var txns = state.transactions.slice().sort(function(a,b){ return b.timestamp-a.timestamp; });
+    if(txns.length===0){
+      list.innerHTML = '<div class="empty-state"><div class="tri-big"></div>No expenses yet.<br>Tap the + button to add your first one.</div>';
+      return;
+    }
+    var groups = {};
+    var order = [];
+    txns.forEach(function(t){
+      if(!groups[t.date]){ groups[t.date]=[]; order.push(t.date); }
+      groups[t.date].push(t);
+    });
+    var html = "";
+    order.forEach(function(dateISO){
+      var items = groups[dateISO];
+      var daySum = items.reduce(function(a,b){return a+b.amount;},0);
+      var label = dateISO===todayISO() ? "Today" : formatDayLabel(dateISO);
+      html += '<div class="day-group-label"><span>'+label+'</span><span>'+state.currency+fmt(daySum)+'</span></div>';
+      items.forEach(function(t){
+        var d = new Date(t.timestamp);
+        var time = pad(d.getHours())+":"+pad(d.getMinutes());
+        html += '<div class="txn-row" data-id="'+t.id+'">'+
+          '<div class="txn-tri"></div>'+
+          '<div class="txn-body"><div class="txn-comment">'+(t.comment?escapeHtml(t.comment):'No note')+'</div>'+
+          '<div class="txn-time">'+time+'</div></div>'+
+          '<div class="txn-amount">'+state.currency+fmt(t.amount)+'</div></div>';
+      });
+    });
+    list.innerHTML = html;
+  }
+  function formatDayLabel(iso){
+    var d = parseISO(iso);
+    var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return months[d.getMonth()]+" "+d.getDate();
+  }
+  function escapeHtml(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+
+  // ---------- entry overlay ----------
+  function openEntry(){
+    entryValue = "0";
+    document.getElementById("entryComment").value = "";
+    document.getElementById("entryCur").textContent = state.currency;
+    updateEntryDisplay();
+    document.getElementById("entryOverlay").classList.add("open");
+  }
+  function closeEntry(){ document.getElementById("entryOverlay").classList.remove("open"); }
+  function updateEntryDisplay(){
+    document.getElementById("entryVal").textContent = entryValue;
+    var amt = parseFloat(entryValue)||0;
+    var rem = todayRemaining() - amt;
+    var box = document.getElementById("entryRemaining");
+    box.classList.toggle("neg", rem<0);
+    document.getElementById("entryRemVal").textContent = state.currency+fmt(rem);
+  }
+  function handleKey(k){
+    if(k==="back"){
+      entryValue = entryValue.length>1 ? entryValue.slice(0,-1) : "0";
+    } else if(k==="."){
+      if(entryValue.indexOf(".")===-1) entryValue += ".";
+    } else {
+      if(entryValue==="0") entryValue = k;
+      else if(entryValue.split(".")[1] && entryValue.split(".")[1].length>=2){ /* max 2 decimals */ }
+      else entryValue += k;
+    }
+    updateEntryDisplay();
+  }
+  function confirmEntry(){
+    var amt = parseFloat(entryValue)||0;
+    if(amt<=0){ closeEntry(); return; }
+    var comment = document.getElementById("entryComment").value.trim();
+    state.transactions.push({
+      id: "t"+Date.now()+Math.floor(Math.random()*1000),
+      amount: amt, comment: comment, date: todayISO(), timestamp: Date.now()
+    });
+    save();
+    closeEntry();
+    renderMain();
+    renderHistory();
+  }
+
+  // ---------- popover ----------
+  function openPopover(id){
+    var t = state.transactions.find(function(x){return x.id===id;});
+    if(!t) return;
+    activePopoverTxnId = id;
+    document.getElementById("popAmount").textContent = state.currency+fmt(t.amount);
+    var d = new Date(t.timestamp);
+    var label = (t.date===todayISO()?"Today":formatDayLabel(t.date))+", "+pad(d.getHours())+":"+pad(d.getMinutes())+(t.comment?" — "+t.comment:"");
+    document.getElementById("popMeta").textContent = label;
+    document.getElementById("overlayDim").classList.add("show");
+    document.getElementById("txnPopover").classList.add("show");
+  }
+  function closePopover(){
+    document.getElementById("overlayDim").classList.remove("show");
+    document.getElementById("txnPopover").classList.remove("show");
+    activePopoverTxnId = null;
+  }
+
+  // ---------- settings ----------
+  function openSettings(){
+    document.getElementById("setBudget").value = state.budget;
+    document.getElementById("setBudgetVal").textContent = state.currency+fmt(state.budget);
+    document.getElementById("setEndDate").value = state.endDate;
+    document.getElementById("setCurrency").value = state.currency;
+    document.getElementById("settingsPanel").classList.add("open");
+  }
+  function closeSettings(){ document.getElementById("settingsPanel").classList.remove("open"); }
+
+  // ---------- finish screen ----------
+  function showFinish(){
+    var totalSpent = spentTotal();
+    var diff = state.budget - totalSpent;
+    document.getElementById("finBudget").textContent = state.currency+fmt(state.budget);
+    document.getElementById("finSpent").textContent = state.currency+fmt(totalSpent);
+    var totalDays = daysBetweenInclusive(state.startDate,state.endDate);
+    document.getElementById("finAvg").textContent = state.currency+fmt(totalSpent/totalDays);
+    var diffEl = document.getElementById("finDiff");
+    diffEl.textContent = (diff<0?"-":"")+state.currency+fmt(Math.abs(diff));
+    diffEl.style.color = diff<0 ? "var(--danger)" : "var(--good)";
+    document.getElementById("finishRange").textContent = formatDayLabel(state.startDate)+" – "+formatDayLabel(state.endDate);
+
+    var barsHtml = "";
+    var maxDay = 1;
+    var dayVals = [];
+    var d = parseISO(state.startDate);
+    var end = parseISO(state.endDate);
+    while(d<=end){
+      var iso = toISO(d);
+      var v = spentOn(iso);
+      dayVals.push(v);
+      if(v>maxDay) maxDay=v;
+      d.setDate(d.getDate()+1);
+    }
+    var avgDay = state.budget/totalDays;
+    dayVals.forEach(function(v){
+      var h = Math.max(3,(v/maxDay)*116);
+      barsHtml += '<div class="bar'+(v>avgDay?' over':'')+'" style="height:'+h+'px;"></div>';
+    });
+    document.getElementById("finBars").innerHTML = barsHtml;
+    document.getElementById("mainScreen").style.display="none";
+    document.getElementById("finishScreen").style.display="flex";
+  }
+
+  // ---------- onboarding ----------
+  function showOnboard(){
+    document.getElementById("onboard").style.display="flex";
+  }
+  function startBudget(budget, currency, endDateISO){
+    var start = todayISO();
+    state = {
+      budget: budget, currency: currency||"$",
+      startDate: start, endDate: endDateISO,
+      transactions: [],
+      dayStartBudget: budget/daysBetweenInclusive(start,endDateISO),
+      dayStartDate: start,
+      theme: (state && state.theme) || "dark",
+      finished: false
+    };
+    save();
+    document.getElementById("onboard").style.display="none";
+    document.getElementById("finishScreen").style.display="none";
+    document.getElementById("mainScreen").style.display="block";
+    applyTheme();
+    renderMain();
+    renderHistory();
+  }
+
+  // ---------- event wiring ----------
+  function wire(){
+    // theme toggle (top bar quick button)
+    document.getElementById("themeBtn").addEventListener("click", function(){
+      state.theme = state.theme==="light" ? "dark" : "light";
+      save(); applyTheme();
+    });
+
+    // settings
+    document.getElementById("settingsBtn").addEventListener("click", openSettings);
+    document.getElementById("settingsBack").addEventListener("click", closeSettings);
+    document.getElementById("themeSwitch").addEventListener("click", function(){
+      state.theme = state.theme==="light" ? "dark" : "light";
+      save(); applyTheme();
+    });
+    document.getElementById("saveSettings").addEventListener("click", function(){
+      var b = parseFloat(document.getElementById("setBudget").value);
+      var e = document.getElementById("setEndDate").value;
+      var c = document.getElementById("setCurrency").value.trim()||"$";
+      if(b>0) state.budget = b;
+      if(e) state.endDate = e;
+      state.currency = c;
+      state.dayStartDate = ""; // force recompute
+      save(); closeSettings(); renderMain(); renderHistory();
+    });
+    document.getElementById("endPeriodBtn").addEventListener("click", function(){
+      if(confirm("End this budget period now and see the summary?")){
+        var y = new Date(); y.setDate(y.getDate()-1);
+        state.endDate = toISO(y);
+        state.finished = true; save();
+        closeSettings(); showFinish();
+      }
+    });
+
+    // onboarding chips
+    var chips = document.querySelectorAll("#obChips .chip");
+    chips.forEach(function(chip){
+      chip.addEventListener("click", function(){
+        chips.forEach(function(c){c.classList.remove("active");});
+        chip.classList.add("active");
+        var isCustom = chip.dataset.days==="custom";
+        document.getElementById("obEndDate").style.display = isCustom ? "block":"none";
+      });
+    });
+    document.getElementById("obStart").addEventListener("click", function(){
+      var budget = parseFloat(document.getElementById("obBudget").value);
+      var currency = document.getElementById("obCurrency").value.trim()||"$";
+      if(!(budget>0)){ alert("Enter a total budget greater than 0."); return; }
+      var activeChip = document.querySelector("#obChips .chip.active");
+      var endISO;
+      if(activeChip.dataset.days==="custom"){
+        endISO = document.getElementById("obEndDate").value;
+        if(!endISO){ alert("Pick an end date."); return; }
+      } else {
+        var d = new Date(); d.setDate(d.getDate()+parseInt(activeChip.dataset.days)-1);
+        endISO = toISO(d);
+      }
+      startBudget(budget, currency, endISO);
+    });
+
+    // FAB + entry keypad
+    document.getElementById("fabBtn") && document.getElementById("fabBtn").addEventListener("click", openEntry);
+    document.getElementById("entryClose").addEventListener("click", closeEntry);
+    document.querySelectorAll(".key[data-k]").forEach(function(btn){
+      btn.addEventListener("click", function(){ handleKey(btn.dataset.k); });
+    });
+    document.getElementById("confirmBtn").addEventListener("click", confirmEntry);
+
+    // history sheet open/close
+    var sheet = document.getElementById("historySheet");
+    function openSheet(){ sheet.classList.add("open"); renderHistory(); }
+    function closeSheetFn(){ sheet.classList.remove("open"); }
+    document.getElementById("sheetHandleWrap").addEventListener("click", openSheet);
+    document.getElementById("closeSheet").addEventListener("click", closeSheetFn);
+    document.getElementById("sheetDragHandle").addEventListener("click", closeSheetFn);
+
+    // simple swipe up/down support
+    var touchStartY=null;
+    document.getElementById("mainScreen").addEventListener("touchstart", function(e){ touchStartY=e.touches[0].clientY; }, {passive:true});
+    document.getElementById("mainScreen").addEventListener("touchend", function(e){
+      if(touchStartY===null) return;
+      var dy = e.changedTouches[0].clientY - touchStartY;
+      if(dy < -60) openSheet();
+      touchStartY=null;
+    }, {passive:true});
+    var sheetStartY=null;
+    sheet.addEventListener("touchstart", function(e){ sheetStartY=e.touches[0].clientY; }, {passive:true});
+    sheet.addEventListener("touchend", function(e){
+      if(sheetStartY===null) return;
+      var dy = e.changedTouches[0].clientY - sheetStartY;
+      if(dy > 60 && sheet.scrollTop<=0) closeSheetFn();
+      sheetStartY=null;
+    }, {passive:true});
+
+    // transaction row tap -> popover
+    document.getElementById("sheetList").addEventListener("click", function(e){
+      var row = e.target.closest(".txn-row");
+      if(row) openPopover(row.dataset.id);
+    });
+    document.getElementById("overlayDim").addEventListener("click", closePopover);
+    document.getElementById("popDelete").addEventListener("click", function(){
+      if(!activePopoverTxnId) return;
+      state.transactions = state.transactions.filter(function(t){return t.id!==activePopoverTxnId;});
+      save(); closePopover(); renderMain(); renderHistory();
+    });
+    document.getElementById("popEdit").addEventListener("click", function(){
+      if(!activePopoverTxnId) return;
+      var t = state.transactions.find(function(x){return x.id===activePopoverTxnId;});
+      var nv = prompt("Edit note:", t.comment||"");
+      if(nv!==null){ t.comment = nv.trim(); save(); renderHistory(); }
+      closePopover();
+    });
+
+    document.getElementById("finNewBudget").addEventListener("click", function(){
+      if(confirm("Start a new budget? This clears the previous period's expenses.")){
+        document.getElementById("finishScreen").style.display="none";
+        document.getElementById("obBudget").value="";
+        showOnboard();
+      }
+    });
+  }
+
+  // add a FAB button dynamically (kept out of initial layout region so it floats above sheet)
+  function addFab(){
+    var fab = document.createElement("button");
+    fab.className="fab"; fab.id="fabBtn";
+    fab.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>';
+    document.getElementById("app").appendChild(fab);
+  }
+
+  // ---------- init ----------
+  function init(){
+    buildGrain();
+    addFab();
+    wire();
+    state = load();
+    if(state){
+      applyTheme();
+      recompute();
+      if(state.finished){ showFinish(); }
+      else{
+        document.getElementById("mainScreen").style.display="block";
+        renderMain(); renderHistory();
+      }
+    } else {
+      state = {theme:"dark"};
+      applyTheme();
+      showOnboard();
+    }
+  }
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
