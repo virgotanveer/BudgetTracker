@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Buckwheat — spend wisely</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1C1712">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Buckwheat">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="icons/icon-512.png" sizes="512x512" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -375,6 +387,10 @@
         <div><div class="lbl">Dark theme</div></div>
         <div class="switch on" id="themeSwitch"><i></i></div>
       </div>
+      <div class="setting-row" id="installRow" style="display:none;">
+        <div><div class="lbl">Install app</div><div class="sub">Add Buckwheat to your home screen</div></div>
+        <button class="chip active" id="installBtn" style="white-space:nowrap;">Install</button>
+      </div>
       <button class="ghost-btn" id="saveSettings" style="margin-top:20px;">Save changes</button>
       <button class="ghost-btn" id="endPeriodBtn" style="color:var(--danger); border-color:var(--danger-soft);">End this budget now</button>
     </div>
@@ -435,9 +451,32 @@
     else if(s.endsWith("0")) s = s.slice(0,-1);
     return (neg?"-":"")+s;
   }
-  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  function load(){
+  function hasCloudStorage(){
+    return (typeof window!=="undefined" && window.storage && typeof window.storage.set==="function");
+  }
+  function localSave(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ /* storage unavailable */ }
+  }
+  function localLoad(){
     try{ var raw = localStorage.getItem(STORAGE_KEY); return raw?JSON.parse(raw):null; }catch(e){ return null; }
+  }
+  // persist(): fire-and-forget save. Always mirrors to localStorage as a safety net,
+  // and additionally writes to Claude's persistent artifact storage when available
+  // (needed because plain localStorage can reset inside the in-app preview sandbox).
+  function persist(){
+    localSave();
+    if(hasCloudStorage()){
+      window.storage.set(STORAGE_KEY, JSON.stringify(state), false).catch(function(){});
+    }
+  }
+  async function restore(){
+    if(hasCloudStorage()){
+      try{
+        var res = await window.storage.get(STORAGE_KEY, false);
+        if(res && res.value) return JSON.parse(res.value);
+      }catch(e){ /* key may not exist yet, fall through */ }
+    }
+    return localLoad();
   }
 
   // ---------- state / budget logic ----------
@@ -454,14 +493,14 @@
     if(!state) return;
     var tISO = todayISO();
     if(tISO > state.endDate){
-      state.finished = true; save(); return;
+      state.finished = true; persist(); return;
     }
     if(state.dayStartDate !== tISO){
       var remaining = state.budget - spentTotal();
       var daysLeft = daysLeftFrom(tISO);
       state.dayStartBudget = daysLeft>0 ? remaining/daysLeft : remaining;
       state.dayStartDate = tISO;
-      save();
+      persist();
     }
   }
   function todayRemaining(){
@@ -590,7 +629,7 @@
       id: "t"+Date.now()+Math.floor(Math.random()*1000),
       amount: amt, comment: comment, date: todayISO(), timestamp: Date.now()
     });
-    save();
+    persist();
     closeEntry();
     renderMain();
     renderHistory();
@@ -674,7 +713,7 @@
       theme: (state && state.theme) || "dark",
       finished: false
     };
-    save();
+    persist();
     document.getElementById("onboard").style.display="none";
     document.getElementById("finishScreen").style.display="none";
     document.getElementById("mainScreen").style.display="block";
@@ -688,7 +727,7 @@
     // theme toggle (top bar quick button)
     document.getElementById("themeBtn").addEventListener("click", function(){
       state.theme = state.theme==="light" ? "dark" : "light";
-      save(); applyTheme();
+      persist(); applyTheme();
     });
 
     // settings
@@ -696,7 +735,7 @@
     document.getElementById("settingsBack").addEventListener("click", closeSettings);
     document.getElementById("themeSwitch").addEventListener("click", function(){
       state.theme = state.theme==="light" ? "dark" : "light";
-      save(); applyTheme();
+      persist(); applyTheme();
     });
     document.getElementById("saveSettings").addEventListener("click", function(){
       var b = parseFloat(document.getElementById("setBudget").value);
@@ -706,13 +745,13 @@
       if(e) state.endDate = e;
       state.currency = c;
       state.dayStartDate = ""; // force recompute
-      save(); closeSettings(); renderMain(); renderHistory();
+      persist(); closeSettings(); renderMain(); renderHistory();
     });
     document.getElementById("endPeriodBtn").addEventListener("click", function(){
       if(confirm("End this budget period now and see the summary?")){
         var y = new Date(); y.setDate(y.getDate()-1);
         state.endDate = toISO(y);
-        state.finished = true; save();
+        state.finished = true; persist();
         closeSettings(); showFinish();
       }
     });
@@ -786,13 +825,13 @@
     document.getElementById("popDelete").addEventListener("click", function(){
       if(!activePopoverTxnId) return;
       state.transactions = state.transactions.filter(function(t){return t.id!==activePopoverTxnId;});
-      save(); closePopover(); renderMain(); renderHistory();
+      persist(); closePopover(); renderMain(); renderHistory();
     });
     document.getElementById("popEdit").addEventListener("click", function(){
       if(!activePopoverTxnId) return;
       var t = state.transactions.find(function(x){return x.id===activePopoverTxnId;});
       var nv = prompt("Edit note:", t.comment||"");
-      if(nv!==null){ t.comment = nv.trim(); save(); renderHistory(); }
+      if(nv!==null){ t.comment = nv.trim(); persist(); renderHistory(); }
       closePopover();
     });
 
@@ -814,12 +853,12 @@
   }
 
   // ---------- init ----------
-  function init(){
+  async function init(){
     buildGrain();
     addFab();
     wire();
-    state = load();
-    if(state){
+    state = await restore();
+    if(state && state.budget){
       applyTheme();
       recompute();
       if(state.finished){ showFinish(); }
@@ -833,7 +872,38 @@
       showOnboard();
     }
   }
-  document.addEventListener("DOMContentLoaded", init);
+  document.addEventListener("DOMContentLoaded", function(){ init(); });
+
+  // ---------- PWA: service worker + install prompt ----------
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){ /* offline support unavailable, app still works */ });
+    });
+  }
+  var deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    var row = document.getElementById("installRow");
+    if(row) row.style.display = "flex";
+  });
+  document.addEventListener("DOMContentLoaded", function(){
+    var installBtn = document.getElementById("installBtn");
+    if(installBtn){
+      installBtn.addEventListener("click", function(){
+        if(!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.finally(function(){
+          deferredInstallPrompt = null;
+          document.getElementById("installRow").style.display = "none";
+        });
+      });
+    }
+  });
+  window.addEventListener("appinstalled", function(){
+    var row = document.getElementById("installRow");
+    if(row) row.style.display = "none";
+  });
 })();
 </script>
 </body>
