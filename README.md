@@ -78,3 +78,21 @@ Click **Publish**.
 
 ## Costs
 Firestore's free tier (Spark plan) is generous — for two people logging a handful of expenses a day, you will not come close to hitting it.
+
+## Feature set
+
+- **Categories** — quick-select chips (Groceries, Transport, Entertainment, Cafe, Health) when adding an expense, plus a "+ New" option for your own (custom label + emoji). Synced across both partners when sharing a budget.
+- **Edit or delete any expense** — tap a row to open the popover, edit the amount/note directly, or delete it. Deleting shows a 5-second "Undo" toast before it's gone for good.
+- **Swipe-to-edit** — swipe a history row right to reveal an edit shortcut, in addition to tapping.
+- **Budget screen** — an organic "Left" card showing % of budget remaining, a starting-budget/date-range card, a days-left ring, your average spend/day so far vs. the flat budgeted rate, and a per-category spending breakdown.
+- **Rest (rollover)** — toggle in Settings; when on, unspent money from a finished period is offered as the starting amount for your next one.
+- **Export to CSV** — every expense, including its category, as a downloadable spreadsheet.
+- **Daily reminder + over-budget alert** — opt-in in Settings. Uses the Notifications API.
+  **Known limitation:** since this app has no backend push server, notifications only fire while the app is open or was recently opened in the background tab — not truly "while your phone is locked," the way a native app's push notifications work. A real always-on push would need a small server (e.g. Firebase Cloud Messaging + a Cloud Function) — happy to add that as a follow-up if it matters to you.
+- **First-launch tip** — a one-time dismissible banner explaining why the daily number moves.
+
+## Deliberately not included yet
+
+- **Multiple budgets/wallets** (e.g. separate "Groceries" vs. "Fun money" budgets, or independent personal budgets alongside the shared one) — this needs a real data-model change (switching between budget documents, a "which budget is active" concept) rather than a bolt-on, so it's being kept as a dedicated next step instead of rushed in alongside everything else here.
+- **Recurring expenses** (rent, subscriptions auto-added on a schedule) — same reasoning, staged for later.
+- **Partner presence** ("🟢 partner online") and **past-period history browsing** — contained, but intentionally left for a follow-up pass so this update stays easy to review and test.

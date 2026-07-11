@@ -130,9 +130,9 @@
   /* category chip row (entry screen) */
   .cat-row{ display:flex; gap:8px; overflow-x:auto; padding:4px 4px 2px; margin-top:8px; max-width:100%; }
   .cat-chip{
-    flex:none; display:flex; align-items:center; gap:6px; padding:9px 14px; border-radius:999px;
+    flex:none; display:flex; align-items:center; gap:6px; padding:12px 16px; border-radius:999px;
     background:var(--surface-2); color:var(--text); border:none; font-family:'Nunito',sans-serif;
-    font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer;
+    font-size:13.5px; font-weight:600; white-space:nowrap; cursor:pointer; min-height:44px;
   }
   .cat-chip.active{ background:var(--accent); color:#FFF8EE; }
   .cat-chip.add{ background:none; border:1.5px dashed var(--border); color:var(--text-dim); }
@@ -151,6 +151,13 @@
   }
   .sheet-handle{ width:40px; height:5px; border-radius:99px; background:var(--surface-3); }
   .sheet-hint{ text-align:center; font-size:11px; color:var(--text-faint); letter-spacing:.04em; margin-bottom:4px;}
+
+  .tip-banner{
+    position:relative; z-index:2; display:flex; align-items:flex-start; gap:10px;
+    background:var(--surface-2); border-radius:16px; padding:12px 14px; margin:0 20px 12px;
+  }
+  .tip-text{ flex:1; font-size:12.5px; line-height:1.4; color:var(--text-dim); }
+  .tip-banner button{ background:none; border:none; color:var(--text-faint); font-size:14px; cursor:pointer; padding:2px 4px; flex:none; }
 
   /* ---------- history sheet ---------- */
   .sheet{
@@ -230,13 +237,13 @@
   .entry-comment::placeholder{ color:var(--text-faint); }
   .keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); padding-bottom:env(safe-area-inset-bottom); }
   .key{
-    background:var(--bg); border:none; color:var(--text); font-family:'Space Grotesk',sans-serif; font-size:24px;
-    padding:20px 0; cursor:pointer; user-select:none;
+    background:var(--bg); border:none; color:var(--text); font-family:'Space Grotesk',sans-serif; font-size:26px;
+    padding:24px 0; cursor:pointer; user-select:none; min-height:64px;
   }
   .key:active{ background:var(--surface-2); }
-  .key.confirm{ background:var(--accent); color:#FFF8EE; font-size:20px; font-weight:600; font-family:'Nunito',sans-serif; }
+  .key.confirm{ background:var(--accent); color:#FFF8EE; font-size:21px; font-weight:600; font-family:'Nunito',sans-serif; }
   [data-theme="light"] .key.confirm{ color:#FFF8EE; }
-  .key.back svg{ width:22px; height:22px; }
+  .key.back svg{ width:24px; height:24px; }
 
   /* ---------- onboarding ---------- */
   .onboard{ position:absolute; inset:0; z-index:20; background:var(--bg); display:flex; flex-direction:column; padding:8vh 26px 26px; overflow-y:auto; }
@@ -268,16 +275,31 @@
   .overlay-dim{ position:absolute; inset:0; background:rgba(0,0,0,0.5); z-index:8; opacity:0; pointer-events:none; transition:opacity .2s; }
   .overlay-dim.show{ opacity:1; pointer-events:auto; }
   .popover{
-    position:absolute; z-index:9; left:20px; right:20px; bottom:-220px; background:var(--surface); border-radius:20px;
+    position:absolute; z-index:9; left:20px; right:20px; bottom:-320px; background:var(--surface); border-radius:20px;
     padding:18px; box-shadow:var(--shadow); transition:bottom .25s cubic-bezier(.22,1,.36,1);
   }
   .popover.show{ bottom:24px; }
   .popover h3{ font-family:'Baloo 2',sans-serif; margin:0 0 4px; font-size:18px; }
-  .popover .sub{ color:var(--text-dim); font-size:13px; margin-bottom:16px; }
+  .popover .sub{ color:var(--text-dim); font-size:13px; margin-bottom:14px; }
+  .pop-edit-row{ display:flex; align-items:center; gap:8px; background:var(--surface-2); border-radius:14px; padding:12px 16px; margin-bottom:4px; }
+  .pop-edit-row span{ font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text-dim); }
+  .pop-amount-input{
+    flex:1; border:none; background:none; font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700;
+    color:var(--text); outline:none;
+  }
   .popover-row{ display:flex; gap:10px; }
-  .pop-btn{ flex:1; padding:13px; border-radius:12px; border:none; font-size:14px; font-weight:500; cursor:pointer; font-family:'Nunito',sans-serif; }
-  .pop-btn.edit{ background:var(--surface-2); color:var(--text); }
+  .pop-btn{ flex:1; padding:14px; border-radius:12px; border:none; font-size:15px; font-weight:600; cursor:pointer; font-family:'Nunito',sans-serif; }
+  .pop-btn.edit{ background:var(--accent); color:#FFF8EE; }
   .pop-btn.delete{ background:var(--danger-soft); color:var(--danger); }
+
+  /* ---------- undo-delete toast ---------- */
+  .toast{
+    position:absolute; z-index:30; left:20px; right:20px; bottom:-100px; background:var(--text); color:var(--bg);
+    border-radius:16px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;
+    box-shadow:var(--shadow); transition:bottom .3s cubic-bezier(.22,1,.36,1); font-size:14px;
+  }
+  .toast.show{ bottom:24px; }
+  .toast button{ background:none; border:none; color:var(--accent); font-weight:700; font-size:14px; cursor:pointer; padding:4px 8px; }
 
   /* ---------- settings ---------- */
   .settings-panel{
@@ -326,6 +348,20 @@
   .ring-days{ font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:700; margin-top:4px; }
   .ring-lbl{ font-size:9px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em; }
 
+  .pace-row{
+    display:flex; align-items:center; gap:8px; justify-content:center; font-size:12px; color:var(--text-dim);
+    padding:12px 4px; font-weight:600;
+  }
+  .pace-row span{ color:var(--text); font-family:'Space Grotesk',sans-serif; }
+  .pace-sep{ opacity:.4; }
+
+  .cat-breakdown{ margin:6px 0 10px; }
+  .cat-bar-row{ margin-bottom:12px; }
+  .cat-bar-head{ display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px; font-weight:600; }
+  .cat-bar-track{ height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
+  .cat-bar-fill{ height:100%; border-radius:99px; background:var(--accent); }
+  .cat-breakdown-empty{ text-align:center; color:var(--text-faint); font-size:13px; padding:14px 0; }
+
   /* ---------- finish screen ---------- */
   .finish{ position:absolute; inset:0; z-index:25; background:var(--bg); display:flex; flex-direction:column; padding:8vh 26px 26px; overflow-y:auto; }
   .finish h1{ font-family:'Baloo 2',sans-serif; font-size:28px; margin:0 0 4px; }
@@ -362,6 +398,11 @@
       <div class="hero-label">Safe to spend today</div>
       <div class="hero-amount" id="heroAmount"><span class="cur" id="curPrefix"></span><span id="heroVal">0</span></div>
       <div class="hero-sub" id="heroSub">of your total budget remains</div>
+    </div>
+
+    <div class="tip-banner" id="tipBanner" style="display:none;">
+      <div class="tip-text">💡 This number resets each day — spend more today and tomorrow's number shrinks a little; spend less and it grows.</div>
+      <button id="tipDismiss" aria-label="Dismiss">✕</button>
     </div>
 
     <div class="summary-row">
@@ -518,6 +559,14 @@
         </div>
       </div>
 
+      <div class="pace-row" id="paceRow">
+        <div><span id="paceAvg">€0</span>/day so far</div>
+        <div class="pace-sep">·</div>
+        <div>budgeted <span id="paceBudgeted">€0</span>/day</div>
+      </div>
+
+      <div class="cat-breakdown" id="catBreakdown"></div>
+
       <div class="setting-row" id="syncRow" style="display:none;">
         <div><div class="lbl">Sync code: <span id="syncCodeDisplay">------</span></div><div class="sub" id="syncStatusText">Synced live</div></div>
         <button class="chip active" id="syncCopyBtn" style="white-space:nowrap;">Copy</button>
@@ -541,6 +590,14 @@
       <div class="setting-row">
         <div><div class="lbl">Dark theme</div></div>
         <div class="switch on" id="themeSwitch"><i></i></div>
+      </div>
+      <div class="setting-row">
+        <div><div class="lbl">Daily reminder</div><div class="sub">Notify me how much I can spend today</div></div>
+        <div class="switch" id="reminderSwitch"><i></i></div>
+      </div>
+      <div class="setting-row" id="reminderTimeRow" style="display:none;">
+        <div><div class="lbl">Reminder time</div></div>
+        <input class="field small" id="reminderTimeInput" type="time" value="09:00" style="width:110px; margin:0; padding:10px 12px; font-size:14px;">
       </div>
       <div class="setting-row" id="exportCsvRow" style="cursor:pointer;">
         <div><div class="lbl">Export to CSV</div><div class="sub">Download every expense as a spreadsheet file</div></div>
@@ -574,12 +631,22 @@
   <!-- POPOVER for editing/deleting a transaction -->
   <div class="overlay-dim" id="overlayDim"></div>
   <div class="popover" id="txnPopover">
-    <h3 id="popAmount">$0.00</h3>
     <div class="sub" id="popMeta">Today, 12:00</div>
-    <div class="popover-row">
-      <button class="pop-btn edit" id="popEdit">Edit note</button>
-      <button class="pop-btn delete" id="popDelete">Delete</button>
+    <div class="pop-edit-row">
+      <span id="popCur">$</span>
+      <input class="pop-amount-input" id="popAmountInput" type="number" inputmode="decimal" step="0.01">
     </div>
+    <input class="entry-comment" id="popNoteInput" placeholder="Note" maxlength="40" style="margin:10px 0 14px; width:100%;">
+    <div class="popover-row">
+      <button class="pop-btn delete" id="popDelete">Delete</button>
+      <button class="pop-btn edit" id="popSave">Save</button>
+    </div>
+  </div>
+
+  <!-- Undo-delete toast -->
+  <div class="toast" id="undoToast">
+    <span id="undoToastText">Expense deleted</span>
+    <button id="undoToastBtn">Undo</button>
   </div>
 
 </div>
@@ -778,7 +845,7 @@ function ensureAuth(){
       var arr = [];
       snap.forEach(function(d){
         var v = d.data();
-        arr.push({ id:d.id, amount:v.amount, comment:v.comment||"", date:v.date, timestamp:v.timestamp||Date.now() });
+        arr.push({ id:d.id, amount:v.amount, comment:v.comment||"", category:v.category||null, date:v.date, timestamp:v.timestamp||Date.now() });
       });
       if(!state) state = {};
       state.transactions = arr;
@@ -804,16 +871,16 @@ function ensureAuth(){
     renderMain();
     renderHistory();
   }
-  function cloudAddTransaction(amount, comment){
+  function cloudAddTransaction(amount, comment, category){
     return addDoc(collection(db,"budgets",BUDGET_CODE,"transactions"), {
-      amount: amount, comment: comment, date: todayISO(), timestamp: Date.now()
+      amount: amount, comment: comment, category: category||null, date: todayISO(), timestamp: Date.now()
     });
   }
   function cloudDeleteTransaction(id){
     return deleteDoc(doc(db,"budgets",BUDGET_CODE,"transactions",id));
   }
-  function cloudUpdateTransactionComment(id, comment){
-    return updateDoc(doc(db,"budgets",BUDGET_CODE,"transactions",id), { comment: comment });
+  function cloudUpdateTransaction(id, fields){
+    return updateDoc(doc(db,"budgets",BUDGET_CODE,"transactions",id), fields);
   }
   function cloudUpdateBudget(fields){
     return updateDoc(doc(db,"budgets",BUDGET_CODE), fields);
@@ -894,6 +961,9 @@ function ensureAuth(){
     document.getElementById("sumBudget").textContent = curSym+fmt(state.budget);
     document.getElementById("sumSpent").textContent = curSym+fmt(spentTotal());
     document.getElementById("sumLeft").textContent = daysLeft;
+
+    document.getElementById("tipBanner").style.display = state.seenTip ? "none" : "flex";
+    checkOverBudgetNotification(rem);
   }
 
   // ---------- history sheet ----------
@@ -981,6 +1051,7 @@ function ensureAuth(){
     row.innerHTML = html;
     row.querySelectorAll(".cat-chip").forEach(function(chip){
       chip.addEventListener("click", function(){
+        haptic(8);
         var id = chip.dataset.cat;
         if(id==="__add"){ promptNewCategory(); return; }
         var cat = cats.find(function(c){return c.id===id;});
@@ -1019,6 +1090,7 @@ function ensureAuth(){
     document.getElementById("entryRemVal").textContent = state.currency+fmt(rem);
   }
   function handleKey(k){
+    haptic(6);
     if(k==="back"){
       entryValue = entryValue.length>1 ? entryValue.slice(0,-1) : "0";
     } else if(k==="."){
@@ -1030,18 +1102,56 @@ function ensureAuth(){
     }
     updateEntryDisplay();
   }
+  function haptic(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms||10); }catch(e){} }
+
+  // ---------- notifications (best-effort, foreground/recently-opened only — see README) ----------
+  function notificationsSupported(){ return (typeof Notification !== "undefined"); }
+  function showLocalNotification(title, body){
+    if(!notificationsSupported() || Notification.permission!=="granted") return;
+    if(navigator.serviceWorker && navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(function(reg){
+        reg.showNotification(title, { body: body, icon: "icons/icon-192.png", badge:"icons/icon-192.png" });
+      }).catch(function(){ try{ new Notification(title, {body:body}); }catch(e){} });
+    } else {
+      try{ new Notification(title, {body:body}); }catch(e){}
+    }
+  }
+  function checkOverBudgetNotification(rem){
+    if(!state || !state.reminderEnabled || rem>=0) return;
+    var today = todayISO();
+    if(state.lastOverNotifyDate===today) return;
+    state.lastOverNotifyDate = today;
+    persist();
+    showLocalNotification("Groat", "You're "+state.currency+fmt(Math.abs(rem))+" over today's budget.");
+  }
+  function checkDailyReminder(){
+    if(!state || !state.reminderEnabled || !state.reminderTime) return;
+    if(!notificationsSupported() || Notification.permission!=="granted") return;
+    var today = todayISO();
+    if(state.lastReminderDate===today) return;
+    var now = new Date();
+    var hhmm = pad(now.getHours())+":"+pad(now.getMinutes());
+    if(hhmm >= state.reminderTime){
+      state.lastReminderDate = today;
+      persist();
+      showLocalNotification("Groat", "You have "+state.currency+fmt(todayRemaining())+" left to spend today.");
+    }
+  }
+
   function confirmEntry(){
     var amt = parseFloat(entryValue)||0;
     if(amt<=0){ closeEntry(); return; }
     var comment = document.getElementById("entryComment").value.trim();
+    var category = activeCategoryId;
+    haptic(12);
     closeEntry();
     if(CLOUD_ON){
-      cloudAddTransaction(amt, comment).catch(function(){ alert("Couldn't sync that expense — check your connection."); });
+      cloudAddTransaction(amt, comment, category).catch(function(){ alert("Couldn't sync that expense — check your connection."); });
       // the transactions onSnapshot listener will update the UI for us
     } else {
       state.transactions.push({
         id: "t"+Date.now()+Math.floor(Math.random()*1000),
-        amount: amt, comment: comment, date: todayISO(), timestamp: Date.now()
+        amount: amt, comment: comment, category: category||null, date: todayISO(), timestamp: Date.now()
       });
       persist();
       renderMain();
@@ -1054,9 +1164,11 @@ function ensureAuth(){
     var t = state.transactions.find(function(x){return x.id===id;});
     if(!t) return;
     activePopoverTxnId = id;
-    document.getElementById("popAmount").textContent = state.currency+fmt(t.amount);
+    document.getElementById("popCur").textContent = state.currency;
+    document.getElementById("popAmountInput").value = t.amount;
+    document.getElementById("popNoteInput").value = t.comment || "";
     var d = new Date(t.timestamp);
-    var label = (t.date===todayISO()?"Today":formatDayLabel(t.date))+", "+pad(d.getHours())+":"+pad(d.getMinutes())+(t.comment?" — "+t.comment:"");
+    var label = (t.date===todayISO()?"Today":formatDayLabel(t.date))+", "+pad(d.getHours())+":"+pad(d.getMinutes());
     document.getElementById("popMeta").textContent = label;
     document.getElementById("overlayDim").classList.add("show");
     document.getElementById("txnPopover").classList.add("show");
@@ -1067,6 +1179,38 @@ function ensureAuth(){
     activePopoverTxnId = null;
   }
 
+  // ---------- undo-delete toast ----------
+  var undoTimer = null;
+  var undoSnapshot = null;
+  function showUndoToast(snapshot){
+    undoSnapshot = snapshot;
+    document.getElementById("undoToastText").textContent = "Expense deleted — "+state.currency+fmt(snapshot.amount);
+    document.getElementById("undoToast").classList.add("show");
+    if(undoTimer) clearTimeout(undoTimer);
+    undoTimer = setTimeout(hideUndoToast, 5000);
+  }
+  function hideUndoToast(){
+    document.getElementById("undoToast").classList.remove("show");
+    undoSnapshot = null;
+    if(undoTimer){ clearTimeout(undoTimer); undoTimer=null; }
+  }
+  function undoLastDelete(){
+    if(!undoSnapshot) return;
+    var snap = undoSnapshot;
+    hideUndoToast();
+    haptic(10);
+    if(CLOUD_ON){
+      cloudAddTransaction(snap.amount, snap.comment, snap.category).catch(function(){ alert("Couldn't restore that expense — check your connection."); });
+    } else {
+      state.transactions.push({
+        id: "t"+Date.now()+Math.floor(Math.random()*1000),
+        amount: snap.amount, comment: snap.comment, category: snap.category||null,
+        date: snap.date, timestamp: snap.timestamp
+      });
+      persist(); renderMain(); renderHistory();
+    }
+  }
+
   // ---------- settings ----------
   function openSettings(){
     document.getElementById("setBudget").value = state.budget;
@@ -1074,6 +1218,9 @@ function ensureAuth(){
     document.getElementById("setEndDate").value = state.endDate;
     document.getElementById("setCurrency").value = state.currency;
     document.getElementById("rolloverSwitch").classList.toggle("on", !!state.rollover);
+    document.getElementById("reminderSwitch").classList.toggle("on", !!state.reminderEnabled);
+    document.getElementById("reminderTimeRow").style.display = state.reminderEnabled ? "flex" : "none";
+    document.getElementById("reminderTimeInput").value = state.reminderTime || "09:00";
     renderBudgetStats();
     showSyncUI();
     document.getElementById("settingsPanel").classList.add("open");
@@ -1098,15 +1245,59 @@ function ensureAuth(){
     var circumference = 213.6;
     var frac = totalDays>0 ? Math.max(0, Math.min(1, daysLeft/totalDays)) : 0;
     document.getElementById("ringProgress").setAttribute("stroke-dashoffset", (circumference*(1-frac)).toFixed(1));
+
+    // pace: average actual daily spend so far vs the flat budgeted daily rate
+    var elapsedDays = Math.max(1, daysBetweenInclusive(state.startDate, todayISO()));
+    var avgPerDay = spent / elapsedDays;
+    var budgetedPerDay = state.budget / totalDays;
+    document.getElementById("paceAvg").textContent = curSym+fmt(avgPerDay);
+    document.getElementById("paceBudgeted").textContent = curSym+fmt(budgetedPerDay);
+    document.getElementById("paceRow").classList.toggle("over", avgPerDay > budgetedPerDay);
+
+    renderCategoryBreakdown();
+  }
+  function findCategory(id){
+    var cats = getCategories();
+    for(var i=0;i<cats.length;i++) if(cats[i].id===id) return cats[i];
+    return null;
+  }
+  function renderCategoryBreakdown(){
+    var box = document.getElementById("catBreakdown");
+    var totals = {}; // category id (or "__other") -> amount
+    state.transactions.forEach(function(t){
+      var key = t.category || "__other";
+      totals[key] = (totals[key]||0) + t.amount;
+    });
+    var keys = Object.keys(totals);
+    if(keys.length===0){
+      box.innerHTML = '<div class="cat-breakdown-empty">No spending yet to break down by category.</div>';
+      return;
+    }
+    var max = Math.max.apply(null, keys.map(function(k){return totals[k];}));
+    keys.sort(function(a,b){ return totals[b]-totals[a]; });
+    var html = "";
+    keys.forEach(function(key){
+      var cat = key==="__other" ? null : findCategory(key);
+      var icon = cat ? cat.icon : "🔸";
+      var label = cat ? cat.label : "Other";
+      var amt = totals[key];
+      var pct = max>0 ? (amt/max)*100 : 0;
+      html += '<div class="cat-bar-row">'+
+        '<div class="cat-bar-head"><span>'+icon+' '+escapeHtml(label)+'</span><span>'+state.currency+fmt(amt)+'</span></div>'+
+        '<div class="cat-bar-track"><div class="cat-bar-fill" style="width:'+pct+'%"></div></div></div>';
+    });
+    box.innerHTML = html;
   }
   function closeSettings(){ document.getElementById("settingsPanel").classList.remove("open"); }
   function exportCsv(){
-    var rows = [["Date","Time","Amount","Currency","Note"]];
+    var rows = [["Date","Time","Amount","Currency","Category","Note"]];
     var txns = state.transactions.slice().sort(function(a,b){ return a.timestamp-b.timestamp; });
     txns.forEach(function(t){
       var d = new Date(t.timestamp);
+      var cat = t.category ? findCategory(t.category) : null;
+      var catLabel = cat ? cat.label : "";
       var note = '"'+(t.comment||"").replace(/"/g,'""')+'"';
-      rows.push([t.date, pad(d.getHours())+":"+pad(d.getMinutes()), t.amount.toFixed(2), state.currency, note]);
+      rows.push([t.date, pad(d.getHours())+":"+pad(d.getMinutes()), t.amount.toFixed(2), state.currency, catLabel, note]);
     });
     var csv = rows.map(function(r){ return r.join(","); }).join("\n");
     var blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
@@ -1210,6 +1401,36 @@ function ensureAuth(){
       persist();
     });
     document.getElementById("exportCsvRow").addEventListener("click", exportCsv);
+    document.getElementById("reminderSwitch").addEventListener("click", function(){
+      if(!state.reminderEnabled){
+        if(!notificationsSupported()){ alert("Notifications aren't supported in this browser."); return; }
+        Notification.requestPermission().then(function(perm){
+          if(perm==="granted"){
+            state.reminderEnabled = true;
+            document.getElementById("reminderSwitch").classList.add("on");
+            document.getElementById("reminderTimeRow").style.display="flex";
+            persist();
+          } else {
+            alert("Notifications were blocked — enable them in your browser's site settings to use reminders.");
+          }
+        });
+      } else {
+        state.reminderEnabled = false;
+        document.getElementById("reminderSwitch").classList.remove("on");
+        document.getElementById("reminderTimeRow").style.display="none";
+        persist();
+      }
+    });
+    document.getElementById("reminderTimeInput").addEventListener("change", function(){
+      state.reminderTime = this.value;
+      state.lastReminderDate = null;
+      persist();
+    });
+    document.getElementById("tipDismiss").addEventListener("click", function(){
+      state.seenTip = true;
+      document.getElementById("tipBanner").style.display = "none";
+      persist();
+    });
     document.getElementById("saveSettings").addEventListener("click", function(){
       var b = parseFloat(document.getElementById("setBudget").value);
       var e = document.getElementById("setEndDate").value;
@@ -1275,9 +1496,17 @@ function ensureAuth(){
       joinSharedBudget(code).then(function(){
         subscribeCloud(code);
         // revealAppFromCloud() fires once the first snapshot arrives
-      }).catch(function(){
+      }).catch(function(err){
         obShowStep("obJoin");
-        document.getElementById("joinError").style.display = "block";
+        var errBox = document.getElementById("joinError");
+        if(err && err.message==="not-found"){
+          errBox.textContent = "That code wasn't found. Double-check it with your partner.";
+        } else if(!navigator.onLine){
+          errBox.textContent = "You're offline — connect to the internet to join a shared budget.";
+        } else {
+          errBox.textContent = "Couldn't connect right now. Please try again.";
+        }
+        errBox.style.display = "block";
       });
     });
 
@@ -1329,7 +1558,7 @@ function ensureAuth(){
     });
 
     // FAB + entry keypad
-    document.getElementById("fabBtn") && document.getElementById("fabBtn").addEventListener("click", openEntry);
+    document.getElementById("fabBtn") && document.getElementById("fabBtn").addEventListener("click", function(){ haptic(10); openEntry(); });
     document.getElementById("entryClose").addEventListener("click", closeEntry);
     document.querySelectorAll(".key[data-k]").forEach(function(btn){
       btn.addEventListener("click", function(){ handleKey(btn.dataset.k); });
@@ -1398,28 +1627,35 @@ function ensureAuth(){
       }, {passive:true});
     })();
     document.getElementById("overlayDim").addEventListener("click", closePopover);
+    document.getElementById("undoToastBtn").addEventListener("click", undoLastDelete);
     document.getElementById("popDelete").addEventListener("click", function(){
       if(!activePopoverTxnId) return;
       var id = activePopoverTxnId;
+      var t = state.transactions.find(function(x){return x.id===id;});
+      if(!t) return;
+      var snapshot = { amount:t.amount, comment:t.comment, category:t.category, date:t.date, timestamp:t.timestamp };
       closePopover();
+      haptic(15);
       if(CLOUD_ON){
         cloudDeleteTransaction(id).catch(function(){ alert("Couldn't sync that delete — check your connection."); });
       } else {
-        state.transactions = state.transactions.filter(function(t){return t.id!==id;});
+        state.transactions = state.transactions.filter(function(x){return x.id!==id;});
         persist(); renderMain(); renderHistory();
       }
+      showUndoToast(snapshot);
     });
-    document.getElementById("popEdit").addEventListener("click", function(){
+    document.getElementById("popSave").addEventListener("click", function(){
       if(!activePopoverTxnId) return;
       var id = activePopoverTxnId;
-      var t = state.transactions.find(function(x){return x.id===id;});
-      var nv = prompt("Edit note:", t?t.comment||"":"");
+      var newAmt = parseFloat(document.getElementById("popAmountInput").value);
+      var newNote = document.getElementById("popNoteInput").value.trim();
       closePopover();
-      if(nv===null) return;
+      if(!(newAmt>0)) return;
       if(CLOUD_ON){
-        cloudUpdateTransactionComment(id, nv.trim()).catch(function(){ alert("Couldn't sync that edit — check your connection."); });
+        cloudUpdateTransaction(id, { amount:newAmt, comment:newNote }).catch(function(){ alert("Couldn't sync that edit — check your connection."); });
       } else {
-        t.comment = nv.trim(); persist(); renderHistory();
+        var t = state.transactions.find(function(x){return x.id===id;});
+        if(t){ t.amount=newAmt; t.comment=newNote; persist(); renderMain(); renderHistory(); }
       }
     });
 
@@ -1448,6 +1684,11 @@ function ensureAuth(){
     buildGrain();
     addFab();
     wire();
+
+    setInterval(checkDailyReminder, 60000);
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState==="visible") checkDailyReminder();
+    });
 
     if(cloudReady && BUDGET_CODE){
       // Show whatever we already have locally right away — instant, and correct
