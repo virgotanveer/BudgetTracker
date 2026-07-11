@@ -3,61 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Buckwheat — spend wisely</title>
+<title>Groat — spend wisely</title>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1C1712">
+<meta name="theme-color" content="#F7E7D8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Buckwheat">
+<meta name="apple-mobile-web-app-title" content="Groat">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="icons/icon-512.png" sizes="512x512" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#1C1712;
-    --surface:#241C15;
-    --surface-2:#332818;
-    --surface-3:#3E301C;
-    --accent:#C88A3E;
-    --accent-soft:rgba(200,138,62,0.16);
-    --good:#8DA86A;
-    --good-soft:rgba(141,168,106,0.16);
-    --danger:#C1503D;
-    --danger-soft:rgba(193,80,61,0.18);
-    --text:#F2E9DC;
-    --text-dim:rgba(242,233,220,0.56);
-    --text-faint:rgba(242,233,220,0.32);
-    --border:rgba(242,233,220,0.09);
+    /* dark variant, kept as an optional alternate look, tuned to the same palette */
+    --bg:#241B14;
+    --surface:#2E2319;
+    --surface-2:#3A2C1E;
+    --surface-3:#463623;
+    --accent:#E86A2C;
+    --accent-soft:rgba(232,106,44,0.20);
+    --good:#9BC469;
+    --good-soft:rgba(155,196,105,0.18);
+    --danger:#D97354;
+    --danger-soft:rgba(217,115,84,0.20);
+    --text:#F5EBDD;
+    --text-dim:rgba(245,235,221,0.6);
+    --text-faint:rgba(245,235,221,0.34);
+    --border:rgba(245,235,221,0.09);
     --shadow: 0 20px 60px rgba(0,0,0,0.45);
+    --green:#7FA050; --green-soft:#3C4A2C;
+    --peach:#5A4232; --peach-soft:#40301F;
+    --blue-highlight: rgba(150,170,230,0.18);
+    --ring-track: rgba(245,235,221,0.14);
   }
   [data-theme="light"]{
-    --bg:#F6F0E4;
+    /* default look: soft cream/peach background, pastel green + peach cards, orange accent */
+    --bg:#F7E7D8;
     --surface:#FFFFFF;
-    --surface-2:#EFE6D3;
-    --surface-3:#E6D9BE;
-    --accent:#B87A2E;
-    --accent-soft:rgba(184,122,46,0.12);
-    --good:#5F7A44;
-    --good-soft:rgba(95,122,68,0.12);
-    --danger:#B14332;
-    --danger-soft:rgba(177,67,50,0.12);
-    --text:#241C13;
-    --text-dim:rgba(36,28,19,0.6);
-    --text-faint:rgba(36,28,19,0.36);
-    --border:rgba(36,28,19,0.08);
-    --shadow: 0 20px 50px rgba(60,45,20,0.12);
+    --surface-2:#F3E4D3;
+    --surface-3:#EDD6BE;
+    --accent:#E86A2C;
+    --accent-soft:rgba(232,106,44,0.14);
+    --good:#5C7A3A;
+    --good-soft:#D8E7B4;
+    --danger:#C1503D;
+    --danger-soft:rgba(193,80,61,0.14);
+    --text:#2A1F16;
+    --text-dim:rgba(42,31,22,0.6);
+    --text-faint:rgba(42,31,22,0.36);
+    --border:rgba(42,31,22,0.08);
+    --shadow: 0 16px 40px rgba(90,60,30,0.14);
+    --green:#CFE3A0; --green-soft:#EAF1D3;
+    --peach:#F3D2B8; --peach-soft:#F9E7D8;
+    --blue-highlight: #DCE1F5;
+    --ring-track: #EAD8C3;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
   body{
     margin:0; background:var(--bg); color:var(--text);
-    font-family:'Inter',system-ui,sans-serif;
+    font-family:'Nunito',system-ui,sans-serif;
     overflow:hidden; position:fixed; inset:0;
     transition:background .4s ease, color .4s ease;
   }
@@ -66,7 +76,7 @@
   /* ---------- ambient grain texture ---------- */
   .grain{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
   .grain i{
-    position:absolute; width:10px; height:12px; opacity:.08;
+    position:absolute; width:10px; height:12px; opacity:.06;
     background:var(--accent);
     clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
     animation: drift 14s ease-in-out infinite;
@@ -79,45 +89,53 @@
 
   /* ---------- top bar ---------- */
   .topbar{
-    position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between;
+    position:relative; z-index:2; display:flex; align-items:center; gap:10px;
     padding:18px 20px 8px;
   }
   .icon-btn{
-    width:40px; height:40px; border-radius:50%; border:none; background:var(--surface-2);
+    width:44px; height:44px; border-radius:50%; border:none; background:var(--surface-2);
     color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer;
-    transition:background .2s, transform .15s;
+    transition:background .2s, transform .15s; flex:none;
   }
   .icon-btn:active{ transform:scale(.92); }
-  .period-pill{
-    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.06em;
-    color:var(--text-dim); background:var(--surface-2); padding:8px 14px; border-radius:999px;
-    text-transform:uppercase;
+  .today-pill{
+    flex:1; display:flex; align-items:center; justify-content:space-between;
+    background:var(--green); color:var(--text); padding:14px 20px; border-radius:999px;
+    font-family:'Baloo 2',sans-serif; font-weight:600; font-size:16px;
   }
+  .today-pill .today-amt{ font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; }
+  .today-pill.over{ background:var(--danger-soft); color:var(--danger); }
 
   /* ---------- hero ---------- */
   .hero{
     position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:6vh 24px 0;
-    height:44vh;
+    text-align:center; padding:5vh 24px 0;
+    height:38vh;
   }
   .hero-label{
-    font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-dim); font-weight:500;
-    margin-bottom:14px;
+    font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); font-weight:600;
+    margin-bottom:14px; font-family:'Baloo 2',sans-serif;
   }
   .hero-amount{
-    font-family:'Space Grotesk',sans-serif; font-weight:600; font-variant-numeric:tabular-nums;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-variant-numeric:tabular-nums;
     font-size:min(20vw,86px); line-height:1; letter-spacing:-.02em;
     display:flex; align-items:flex-start; gap:2px; color:var(--text);
     transition:color .25s ease;
   }
   .hero-amount.over{ color:var(--danger); }
-  .hero-amount .cur{ font-size:0.4em; margin-top:0.18em; color:var(--text-dim); font-family:'Inter',sans-serif; font-weight:600; }
+  .hero-amount .cur{ font-size:0.4em; margin-top:0.18em; color:var(--text-dim); font-family:'Nunito',sans-serif; font-weight:600; }
   .hero-sub{ margin-top:16px; font-size:14px; color:var(--text-dim); }
   .hero-sub b{ color:var(--text); font-weight:600; }
-  .progress-track{
-    margin-top:22px; width:100%; max-width:280px; height:5px; border-radius:99px; background:var(--surface-2); overflow:hidden;
+
+  /* category chip row (entry screen) */
+  .cat-row{ display:flex; gap:8px; overflow-x:auto; padding:4px 4px 2px; margin-top:8px; max-width:100%; }
+  .cat-chip{
+    flex:none; display:flex; align-items:center; gap:6px; padding:9px 14px; border-radius:999px;
+    background:var(--surface-2); color:var(--text); border:none; font-family:'Nunito',sans-serif;
+    font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer;
   }
-  .progress-fill{ height:100%; background:var(--accent); border-radius:99px; transition:width .4s ease; }
+  .cat-chip.active{ background:var(--accent); color:#FFF8EE; }
+  .cat-chip.add{ background:none; border:1.5px dashed var(--border); color:var(--text-dim); }
 
   /* ---------- sheet handle / bottom summary ---------- */
   .summary-row{
@@ -145,21 +163,37 @@
   .sheet.open{ transform:translateY(0); }
   .sheet-top{ display:flex; justify-content:center; padding:12px 0 4px; }
   .sheet-title{ display:flex; align-items:center; justify-content:space-between; padding:4px 22px 12px; }
-  .sheet-title h2{ font-family:'Fraunces',serif; font-size:20px; font-weight:600; margin:0; }
+  .sheet-title h2{ font-family:'Baloo 2',sans-serif; font-size:20px; font-weight:600; margin:0; }
+  .timeline-card{ margin:0 18px 10px; background:var(--peach-soft); border-radius:22px; padding:16px 18px; }
+  .timeline-amt{ font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; }
+  .timeline-lbl{ font-size:12px; color:var(--text-dim); margin:2px 0 12px; }
+  .timeline-track{ display:flex; align-items:center; gap:8px; font-size:11px; color:var(--text-dim); font-weight:600; }
+  .timeline-line{ flex:1; height:1px; background:var(--border); position:relative; display:flex; align-items:center; justify-content:center; }
+  .timeline-days{
+    position:relative; background:var(--text); color:var(--bg); font-size:10px; font-weight:700;
+    padding:5px 10px; border-radius:99px; white-space:nowrap;
+  }
+  [data-theme="light"] .timeline-days{ background:#2A1F16; color:#F9E7D8; }
   .sheet-list{ flex:1; overflow-y:auto; padding:0 14px 90px; -webkit-overflow-scrolling:touch; }
   .day-group-label{
     font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint);
     padding:14px 10px 6px; display:flex; justify-content:space-between;
   }
-  .txn-row{
-    display:flex; align-items:center; gap:12px; padding:12px 10px; border-radius:14px;
-    transition:background .15s;
+  .txn-row-wrap{ position:relative; overflow:hidden; border-radius:14px; margin-bottom:2px; }
+  .txn-edit-reveal{
+    position:absolute; left:0; top:0; bottom:0; width:56px; background:var(--blue-highlight);
+    display:flex; align-items:center; justify-content:center; color:var(--text);
   }
+  .txn-row{
+    position:relative; display:flex; align-items:center; gap:12px; padding:12px 10px; border-radius:14px;
+    background:var(--bg); transition:transform .18s ease, background .15s; touch-action:pan-y;
+  }
+  .txn-row.swiped{ transform:translateX(56px); }
   .txn-row:active{ background:var(--surface-2); }
   .txn-tri{ width:9px; height:9px; flex:none; background:var(--accent); clip-path:polygon(50% 0%,100% 100%,0% 100%); }
   .txn-body{ flex:1; min-width:0; }
   .txn-comment{ font-size:14px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .txn-time{ font-size:11px; color:var(--text-faint); font-family:'JetBrains Mono',monospace; margin-top:2px; }
+  .txn-time{ font-size:11px; color:var(--text-faint); font-family:'Space Grotesk',monospace; margin-top:2px; }
   .txn-amount{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; white-space:nowrap; }
   .empty-state{ text-align:center; padding:60px 30px; color:var(--text-faint); }
   .empty-state .tri-big{ width:22px; height:22px; margin:0 auto 14px; background:var(--text-faint); clip-path:polygon(50% 0%,100% 100%,0% 100%); opacity:.5; }
@@ -168,7 +202,7 @@
   .fab{
     position:absolute; z-index:6; right:24px; bottom:28px;
     width:64px; height:64px; border-radius:50%; border:none; background:var(--accent);
-    color:#1C1712; display:flex; align-items:center; justify-content:center;
+    color:#FFF8EE; display:flex; align-items:center; justify-content:center;
     box-shadow:0 12px 28px rgba(200,138,62,0.4); cursor:pointer;
     transition:transform .15s;
   }
@@ -191,7 +225,7 @@
   .entry-amount{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:min(15vw,64px); font-variant-numeric:tabular-nums; }
   .entry-comment{
     width:100%; max-width:320px; margin-top:18px; background:var(--surface-2); border:none; border-radius:14px;
-    padding:12px 16px; color:var(--text); font-family:'Inter',sans-serif; font-size:14px; text-align:center;
+    padding:12px 16px; color:var(--text); font-family:'Nunito',sans-serif; font-size:14px; text-align:center;
   }
   .entry-comment::placeholder{ color:var(--text-faint); }
   .keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); padding-bottom:env(safe-area-inset-bottom); }
@@ -200,34 +234,34 @@
     padding:20px 0; cursor:pointer; user-select:none;
   }
   .key:active{ background:var(--surface-2); }
-  .key.confirm{ background:var(--accent); color:#1C1712; font-size:20px; font-weight:600; font-family:'Inter',sans-serif; }
+  .key.confirm{ background:var(--accent); color:#FFF8EE; font-size:20px; font-weight:600; font-family:'Nunito',sans-serif; }
   [data-theme="light"] .key.confirm{ color:#FFF8EE; }
   .key.back svg{ width:22px; height:22px; }
 
   /* ---------- onboarding ---------- */
   .onboard{ position:absolute; inset:0; z-index:20; background:var(--bg); display:flex; flex-direction:column; padding:8vh 26px 26px; overflow-y:auto; }
-  .onboard h1{ font-family:'Fraunces',serif; font-size:32px; font-weight:600; margin:0 0 6px; }
+  .onboard h1{ font-family:'Baloo 2',sans-serif; font-size:32px; font-weight:600; margin:0 0 6px; }
   .onboard p.tag{ color:var(--text-dim); font-size:14px; margin:0 0 40px; line-height:1.5; }
   .field-label{ font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint); margin-bottom:8px; display:block; }
   .field{
     background:var(--surface-2); border:none; border-radius:14px; padding:16px; width:100%; color:var(--text);
     font-family:'Space Grotesk',sans-serif; font-size:20px; margin-bottom:22px;
   }
-  .field.small{ font-family:'Inter',sans-serif; font-size:15px; }
+  .field.small{ font-family:'Nunito',sans-serif; font-size:15px; }
   .chip-row{ display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap; }
   .chip{
     padding:9px 16px; border-radius:99px; background:var(--surface-2); color:var(--text-dim); border:none;
-    font-size:13px; font-family:'Inter',sans-serif; cursor:pointer;
+    font-size:13px; font-family:'Nunito',sans-serif; cursor:pointer;
   }
   .chip.active{ background:var(--accent-soft); color:var(--accent); font-weight:600; }
   .primary-btn{
-    margin-top:auto; background:var(--accent); color:#1C1712; border:none; border-radius:16px; padding:17px;
-    font-size:16px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif;
+    margin-top:auto; background:var(--accent); color:#FFF8EE; border:none; border-radius:16px; padding:17px;
+    font-size:16px; font-weight:600; cursor:pointer; font-family:'Nunito',sans-serif;
   }
   [data-theme="light"] .primary-btn{ color:#FFF8EE; }
   .ghost-btn{
     background:none; border:1px solid var(--border); color:var(--text); border-radius:16px; padding:15px;
-    font-size:15px; font-family:'Inter',sans-serif; cursor:pointer; margin-top:10px;
+    font-size:15px; font-family:'Nunito',sans-serif; cursor:pointer; margin-top:10px;
   }
 
   /* ---------- action popover ---------- */
@@ -238,10 +272,10 @@
     padding:18px; box-shadow:var(--shadow); transition:bottom .25s cubic-bezier(.22,1,.36,1);
   }
   .popover.show{ bottom:24px; }
-  .popover h3{ font-family:'Fraunces',serif; margin:0 0 4px; font-size:18px; }
+  .popover h3{ font-family:'Baloo 2',sans-serif; margin:0 0 4px; font-size:18px; }
   .popover .sub{ color:var(--text-dim); font-size:13px; margin-bottom:16px; }
   .popover-row{ display:flex; gap:10px; }
-  .pop-btn{ flex:1; padding:13px; border-radius:12px; border:none; font-size:14px; font-weight:500; cursor:pointer; font-family:'Inter',sans-serif; }
+  .pop-btn{ flex:1; padding:13px; border-radius:12px; border:none; font-size:14px; font-weight:500; cursor:pointer; font-family:'Nunito',sans-serif; }
   .pop-btn.edit{ background:var(--surface-2); color:var(--text); }
   .pop-btn.delete{ background:var(--danger-soft); color:var(--danger); }
 
@@ -252,7 +286,7 @@
   }
   .settings-panel.open{ transform:translateX(0); }
   .settings-head{ display:flex; align-items:center; gap:14px; padding:20px 20px 10px; }
-  .settings-head h2{ font-family:'Fraunces',serif; font-size:20px; margin:0; font-weight:600; }
+  .settings-head h2{ font-family:'Baloo 2',sans-serif; font-size:20px; margin:0; font-weight:600; }
   .settings-body{ padding:10px 22px; overflow-y:auto; flex:1; }
   .setting-row{ display:flex; align-items:center; justify-content:space-between; padding:16px 0; border-bottom:1px solid var(--border); }
   .setting-row .lbl{ font-size:15px; }
@@ -263,9 +297,38 @@
   [data-theme="light"] .switch i{ background:#fff; }
   .switch.on i{ transform:translateX(20px); }
 
+  /* ---------- budget overview: blob "left" card + starting-budget/ring row ---------- */
+  .blob-card{
+    position:relative; background:var(--green-soft); border-radius:28px; padding:22px 22px 18px;
+    overflow:hidden; min-height:132px; margin-top:8px;
+  }
+  .blob-fill{
+    position:absolute; top:-14%; left:0; bottom:-14%; width:0%; background:var(--green);
+    border-radius:0 55% 45% 0/0 60% 40% 0; transition:width .5s cubic-bezier(.22,1,.36,1);
+  }
+  .blob-content{ position:relative; z-index:1; }
+  .blob-amt{ font-family:'Space Grotesk',sans-serif; font-size:32px; font-weight:700; }
+  .blob-lbl{ font-size:13px; color:var(--text-dim); margin-top:2px; font-family:'Baloo 2',sans-serif; font-weight:600; }
+  .blob-pct{ position:relative; z-index:1; margin-top:16px; font-size:12px; color:var(--text-dim); font-weight:600; }
+
+  .stat-row{ display:flex; gap:12px; margin:14px 0 6px; }
+  .peach-card{ flex:1.35; background:var(--peach-soft); border-radius:22px; padding:16px; }
+  .peach-card .amt{ font-family:'Space Grotesk',sans-serif; font-size:21px; font-weight:700; }
+  .peach-card .lbl{ font-size:11px; color:var(--text-dim); margin:2px 0 12px; }
+  .date-range{ display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-dim); font-weight:600; }
+
+  .ring-card{
+    flex:1; background:var(--peach-soft); border-radius:22px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px;
+  }
+  .ring-svg{ width:60px; height:60px; }
+  .ring-svg circle{ transition:stroke-dashoffset .5s ease; }
+  .ring-days{ font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:700; margin-top:4px; }
+  .ring-lbl{ font-size:9px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em; }
+
   /* ---------- finish screen ---------- */
   .finish{ position:absolute; inset:0; z-index:25; background:var(--bg); display:flex; flex-direction:column; padding:8vh 26px 26px; overflow-y:auto; }
-  .finish h1{ font-family:'Fraunces',serif; font-size:28px; margin:0 0 4px; }
+  .finish h1{ font-family:'Baloo 2',sans-serif; font-size:28px; margin:0 0 4px; }
   .finish p{ color:var(--text-dim); font-size:14px; margin:0 0 30px; }
   .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:26px; }
   .stat-card{ background:var(--surface-2); border-radius:16px; padding:16px; }
@@ -278,7 +341,7 @@
   ::-webkit-scrollbar{ display:none; }
 </style>
 </head>
-<body>
+<body data-theme="light">
 <div id="app">
 
   <div class="grain" id="grain"></div>
@@ -286,12 +349,12 @@
   <!-- MAIN SCREEN -->
   <div id="mainScreen">
     <div class="topbar">
-      <button class="icon-btn" id="settingsBtn" aria-label="Settings">
+      <div class="today-pill" id="todayPill">
+        <span>For today</span>
+        <span class="today-amt" id="todayPillAmt">€0</span>
+      </div>
+      <button class="icon-btn" id="settingsBtn" aria-label="Budget settings">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 005 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09A1.65 1.65 0 0015 5a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path></svg>
-      </button>
-      <div class="period-pill" id="periodPill">Day 1 of 30</div>
-      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
       </button>
     </div>
 
@@ -299,7 +362,6 @@
       <div class="hero-label">Safe to spend today</div>
       <div class="hero-amount" id="heroAmount"><span class="cur" id="curPrefix"></span><span id="heroVal">0</span></div>
       <div class="hero-sub" id="heroSub">of your total budget remains</div>
-      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
     </div>
 
     <div class="summary-row">
@@ -320,6 +382,15 @@
     <div class="sheet-title"><h2>History</h2><button class="icon-btn" id="closeSheet">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg>
     </button></div>
+    <div class="timeline-card" id="timelineCard">
+      <div class="timeline-amt" id="timelineAmt">€0</div>
+      <div class="timeline-lbl">Starting budget</div>
+      <div class="timeline-track">
+        <span id="timelineStart">–</span>
+        <div class="timeline-line"><span class="timeline-days" id="timelineDays">0 days</span></div>
+        <span id="timelineEnd">–</span>
+      </div>
+    </div>
     <div class="sheet-list" id="sheetList"></div>
   </div>
 
@@ -334,6 +405,7 @@
       <div class="entry-amount"><span id="entryCur"></span><span id="entryVal">0</span></div>
       <div class="entry-remaining" id="entryRemaining">today after this: <b id="entryRemVal">0</b></div>
       <input class="entry-comment" id="entryComment" placeholder="Add a note (optional)" maxlength="40">
+      <div class="cat-row" id="catRow"></div>
     </div>
     <div class="keypad" id="keypad">
       <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button>
@@ -350,7 +422,7 @@
 
     <!-- Step 0: choose local vs shared (only shown when Firestore is configured) -->
     <div id="obChoice" style="display:none; flex-direction:column; flex:1;">
-      <h1>Buckwheat</h1>
+      <h1>Groat</h1>
       <p class="tag">Track a daily budget solo, or share one with a partner so you both see every expense the moment it's added.</p>
       <button class="ghost-btn" id="choiceNew" style="text-align:left; margin-top:6px;">
         <div style="font-weight:600; margin-bottom:2px;">Start a shared budget</div>
@@ -379,7 +451,7 @@
 
     <!-- Step: budget setup form (used for both local-only and new shared budgets) -->
     <div id="obForm" style="display:none; flex-direction:column; flex:1;">
-      <h1>Buckwheat</h1>
+      <h1>Groat</h1>
       <p class="tag">Set a total budget and a period. Each day's spending limit is recalculated automatically from what's left — so a big day today means leaner days ahead, and saving today means more room tomorrow.</p>
       <label class="field-label">Total budget</label>
       <input class="field" id="obBudget" type="number" inputmode="decimal" placeholder="0">
@@ -414,9 +486,38 @@
   <div class="settings-panel" id="settingsPanel">
     <div class="settings-head">
       <button class="icon-btn" id="settingsBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <h2>Settings</h2>
+      <h2>Budget</h2>
     </div>
     <div class="settings-body">
+      <div class="blob-card" id="blobCard">
+        <div class="blob-fill" id="blobFill" style="width:0%"></div>
+        <div class="blob-content">
+          <div class="blob-amt" id="blobAmt">€0</div>
+          <div class="blob-lbl">Left</div>
+        </div>
+        <div class="blob-pct" id="blobPct">0% of budget</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="peach-card">
+          <div class="amt" id="statStartAmt">€0</div>
+          <div class="lbl">Starting budget</div>
+          <div class="date-range">
+            <span id="statStartDate">–</span>
+            <svg width="20" height="8" viewBox="0 0 20 8"><line x1="0" y1="4" x2="15" y2="4" stroke="currentColor" stroke-width="1.4"/><path d="M12 1l4 3-4 3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+            <span id="statEndDate">–</span>
+          </div>
+        </div>
+        <div class="ring-card">
+          <svg class="ring-svg" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="34" fill="none" stroke="var(--ring-track)" stroke-width="8"/>
+            <circle id="ringProgress" cx="40" cy="40" r="34" fill="none" stroke="var(--text)" stroke-width="8" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" transform="rotate(-90 40 40)"/>
+          </svg>
+          <div class="ring-days" id="ringDaysVal">0</div>
+          <div class="ring-lbl">Days left</div>
+        </div>
+      </div>
+
       <div class="setting-row" id="syncRow" style="display:none;">
         <div><div class="lbl">Sync code: <span id="syncCodeDisplay">------</span></div><div class="sub" id="syncStatusText">Synced live</div></div>
         <button class="chip active" id="syncCopyBtn" style="white-space:nowrap;">Copy</button>
@@ -434,11 +535,19 @@
         <input class="field small" id="setCurrency" type="text" maxlength="3" style="width:60px; margin:0; padding:10px 12px; text-align:center;">
       </div>
       <div class="setting-row">
+        <div><div class="lbl">Rest</div><div class="sub">Carry leftover money into your next budget</div></div>
+        <div class="switch" id="rolloverSwitch"><i></i></div>
+      </div>
+      <div class="setting-row">
         <div><div class="lbl">Dark theme</div></div>
         <div class="switch on" id="themeSwitch"><i></i></div>
       </div>
+      <div class="setting-row" id="exportCsvRow" style="cursor:pointer;">
+        <div><div class="lbl">Export to CSV</div><div class="sub">Download every expense as a spreadsheet file</div></div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+      </div>
       <div class="setting-row" id="installRow" style="display:none;">
-        <div><div class="lbl">Install app</div><div class="sub">Add Buckwheat to your home screen</div></div>
+        <div><div class="lbl">Install app</div><div class="sub">Add Groat to your home screen</div></div>
         <button class="chip active" id="installBtn" style="white-space:nowrap;">Install</button>
       </div>
       <button class="ghost-btn" id="saveSettings" style="margin-top:20px;">Save changes</button>
@@ -491,8 +600,8 @@
 // ============================================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot,
-  collection, addDoc, deleteDoc, enableIndexedDbPersistence
+  initializeFirestore, persistentLocalCache, persistentSingleTabManager,
+  doc, getDoc, setDoc, updateDoc, onSnapshot, collection, addDoc, deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -509,9 +618,14 @@ let fbApp=null, db=null, fbAuth=null, cloudReady=false;
 try{
   if(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf("YOUR_")!==0){
     fbApp = initializeApp(FIREBASE_CONFIG);
-    db = getFirestore(fbApp);
+    // persistentLocalCache gives real offline support: reads come from the
+    // on-device cache instantly, writes queue locally and flush once back
+    // online — this is what enableIndexedDbPersistence used to do, but it's
+    // the current, non-deprecated way to set it up.
+    db = initializeFirestore(fbApp, {
+      localCache: persistentLocalCache({ tabManager: persistentSingleTabManager() })
+    });
     fbAuth = getAuth(fbApp);
-    enableIndexedDbPersistence(db).catch(function(){ /* multiple tabs open, fine */ });
     cloudReady = true;
   }
 }catch(e){ console.warn("Firebase not configured — running local-only.", e); cloudReady = false; }
@@ -541,6 +655,14 @@ function ensureAuth(){
   var state = null;
   var entryValue = "0";
   var activePopoverTxnId = null;
+  var activeCategoryId = null; // which category chip is selected in the entry overlay
+  var DEFAULT_CATEGORIES = [
+    {id:"groceries", label:"Groceries", icon:"🛒"},
+    {id:"transport", label:"Transport", icon:"🚌"},
+    {id:"entertainment", label:"Entertainment", icon:"🎉"},
+    {id:"cafe", label:"Cafe", icon:"☕"},
+    {id:"health", label:"Health", icon:"💊"}
+  ];
 
   // ---------- utilities ----------
   function pad(n){ return n<10 ? "0"+n : ""+n; }
@@ -613,7 +735,7 @@ function ensureAuth(){
     return ensureAuth().then(function(){
       return setDoc(doc(db,"budgets",code), {
         budget: budget, currency: currency, startDate: start, endDate: endISO,
-        finished: false, createdAt: Date.now()
+        finished: false, createdAt: Date.now(), categories: DEFAULT_CATEGORIES, rollover: false
       });
     }).then(function(){ return code; });
   }
@@ -641,7 +763,9 @@ function ensureAuth(){
       state.startDate = d.startDate;
       state.endDate = d.endDate;
       state.finished = !!d.finished;
-      if(!state.theme) state.theme = "dark";
+      state.categories = (d.categories && d.categories.length) ? d.categories : DEFAULT_CATEGORIES;
+      state.rollover = !!d.rollover;
+      if(!state.theme) state.theme = "light";
       if(!state.transactions) state.transactions = [];
       if(!state.dayStartDate) state.dayStartDate = "";
       localSave();
@@ -729,7 +853,7 @@ function ensureAuth(){
 
   // ---------- theme ----------
   function applyTheme(){
-    document.body.setAttribute("data-theme", state.theme==="light"?"light":"dark");
+    document.body.setAttribute("data-theme", state.theme==="dark"?"dark":"light");
     var sw = document.getElementById("themeSwitch");
     if(sw) sw.classList.toggle("on", state.theme!=="light");
   }
@@ -761,12 +885,11 @@ function ensureAuth(){
     var totalRemaining = state.budget - spentTotal();
     document.getElementById("heroSub").innerHTML = curSym+fmt(totalRemaining)+" of "+curSym+fmt(state.budget)+" total remains";
 
+    document.getElementById("todayPillAmt").textContent = curSym+fmt(rem);
+    document.getElementById("todayPill").classList.toggle("over", rem<0);
+
     var tISO = todayISO();
-    var totalDays = daysBetweenInclusive(state.startDate, state.endDate);
-    var elapsed = daysBetweenInclusive(state.startDate, tISO);
     var daysLeft = Math.max(daysLeftFrom(tISO),0);
-    document.getElementById("periodPill").textContent = "Day "+Math.min(elapsed,totalDays)+" of "+totalDays;
-    document.getElementById("progressFill").style.width = Math.min(100,(elapsed/totalDays)*100)+"%";
 
     document.getElementById("sumBudget").textContent = curSym+fmt(state.budget);
     document.getElementById("sumSpent").textContent = curSym+fmt(spentTotal());
@@ -776,6 +899,13 @@ function ensureAuth(){
   // ---------- history sheet ----------
   function renderHistory(){
     var list = document.getElementById("sheetList");
+
+    var totalDays = daysBetweenInclusive(state.startDate, state.endDate);
+    document.getElementById("timelineAmt").textContent = state.currency+fmt(state.budget);
+    document.getElementById("timelineStart").textContent = formatDayLabel(state.startDate);
+    document.getElementById("timelineEnd").textContent = formatDayLabel(state.endDate);
+    document.getElementById("timelineDays").textContent = totalDays+" days";
+
     var txns = state.transactions.slice().sort(function(a,b){ return b.timestamp-a.timestamp; });
     if(txns.length===0){
       list.innerHTML = '<div class="empty-state"><div class="tri-big"></div>No expenses yet.<br>Tap the + button to add your first one.</div>';
@@ -792,15 +922,17 @@ function ensureAuth(){
       var items = groups[dateISO];
       var daySum = items.reduce(function(a,b){return a+b.amount;},0);
       var label = dateISO===todayISO() ? "Today" : formatDayLabel(dateISO);
-      html += '<div class="day-group-label"><span>'+label+'</span><span>'+state.currency+fmt(daySum)+'</span></div>';
+      html += '<div class="day-group-label"><span>'+label+'</span><span>Day total: '+state.currency+fmt(daySum)+'</span></div>';
       items.forEach(function(t){
         var d = new Date(t.timestamp);
         var time = pad(d.getHours())+":"+pad(d.getMinutes());
-        html += '<div class="txn-row" data-id="'+t.id+'">'+
+        html += '<div class="txn-row-wrap">'+
+          '<div class="txn-edit-reveal" data-id="'+t.id+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>'+
+          '<div class="txn-row" data-id="'+t.id+'">'+
           '<div class="txn-tri"></div>'+
           '<div class="txn-body"><div class="txn-comment">'+(t.comment?escapeHtml(t.comment):'No note')+'</div>'+
           '<div class="txn-time">'+time+'</div></div>'+
-          '<div class="txn-amount">'+state.currency+fmt(t.amount)+'</div></div>';
+          '<div class="txn-amount">'+state.currency+fmt(t.amount)+'</div></div></div>';
       });
     });
     list.innerHTML = html;
@@ -829,12 +961,55 @@ function ensureAuth(){
   // ---------- entry overlay ----------
   function openEntry(){
     entryValue = "0";
+    activeCategoryId = null;
     document.getElementById("entryComment").value = "";
     document.getElementById("entryCur").textContent = state.currency;
     updateEntryDisplay();
+    renderCatRow();
     document.getElementById("entryOverlay").classList.add("open");
   }
   function closeEntry(){ document.getElementById("entryOverlay").classList.remove("open"); }
+  function getCategories(){ return (state && state.categories && state.categories.length) ? state.categories : DEFAULT_CATEGORIES; }
+  function renderCatRow(){
+    var row = document.getElementById("catRow");
+    var cats = getCategories();
+    var html = "";
+    cats.forEach(function(c){
+      html += '<button class="cat-chip'+(activeCategoryId===c.id?' active':'')+'" data-cat="'+c.id+'">'+c.icon+' '+escapeHtml(c.label)+'</button>';
+    });
+    html += '<button class="cat-chip add" data-cat="__add">+ New</button>';
+    row.innerHTML = html;
+    row.querySelectorAll(".cat-chip").forEach(function(chip){
+      chip.addEventListener("click", function(){
+        var id = chip.dataset.cat;
+        if(id==="__add"){ promptNewCategory(); return; }
+        var cat = cats.find(function(c){return c.id===id;});
+        if(!cat) return;
+        activeCategoryId = (activeCategoryId===id) ? null : id;
+        var commentBox = document.getElementById("entryComment");
+        if(activeCategoryId){
+          commentBox.value = cat.icon+" "+cat.label;
+        } else if(commentBox.value === (cat.icon+" "+cat.label)){
+          commentBox.value = "";
+        }
+        renderCatRow();
+      });
+    });
+  }
+  function promptNewCategory(){
+    var label = prompt("Category name:");
+    if(!label || !label.trim()) return;
+    var emoji = prompt("An emoji for it (e.g. 🎬, 🐶, 📚):", "🏷️") || "🏷️";
+    var cat = { id: "c"+Date.now(), label: label.trim(), icon: emoji.trim().slice(0,4) || "🏷️" };
+    var cats = getCategories().slice();
+    cats.push(cat);
+    state.categories = cats;
+    if(CLOUD_ON){ cloudUpdateBudget({ categories: cats }).catch(function(){}); }
+    persist();
+    activeCategoryId = cat.id;
+    document.getElementById("entryComment").value = cat.icon+" "+cat.label;
+    renderCatRow();
+  }
   function updateEntryDisplay(){
     document.getElementById("entryVal").textContent = entryValue;
     var amt = parseFloat(entryValue)||0;
@@ -898,10 +1073,49 @@ function ensureAuth(){
     document.getElementById("setBudgetVal").textContent = state.currency+fmt(state.budget);
     document.getElementById("setEndDate").value = state.endDate;
     document.getElementById("setCurrency").value = state.currency;
+    document.getElementById("rolloverSwitch").classList.toggle("on", !!state.rollover);
+    renderBudgetStats();
     showSyncUI();
     document.getElementById("settingsPanel").classList.add("open");
   }
+  function renderBudgetStats(){
+    var curSym = state.currency;
+    var spent = spentTotal();
+    var remaining = state.budget - spent;
+    var pct = state.budget>0 ? Math.max(0, Math.min(100, (remaining/state.budget)*100)) : 0;
+    document.getElementById("blobFill").style.width = pct+"%";
+    document.getElementById("blobAmt").textContent = curSym+fmt(remaining);
+    document.getElementById("blobPct").textContent = Math.round(pct)+"% of budget";
+    document.getElementById("blobCard").classList.toggle("over", remaining<0);
+
+    document.getElementById("statStartAmt").textContent = curSym+fmt(state.budget);
+    document.getElementById("statStartDate").textContent = formatDayLabel(state.startDate);
+    document.getElementById("statEndDate").textContent = formatDayLabel(state.endDate);
+
+    var totalDays = daysBetweenInclusive(state.startDate, state.endDate);
+    var daysLeft = Math.max(daysLeftFrom(todayISO()), 0);
+    document.getElementById("ringDaysVal").textContent = daysLeft;
+    var circumference = 213.6;
+    var frac = totalDays>0 ? Math.max(0, Math.min(1, daysLeft/totalDays)) : 0;
+    document.getElementById("ringProgress").setAttribute("stroke-dashoffset", (circumference*(1-frac)).toFixed(1));
+  }
   function closeSettings(){ document.getElementById("settingsPanel").classList.remove("open"); }
+  function exportCsv(){
+    var rows = [["Date","Time","Amount","Currency","Note"]];
+    var txns = state.transactions.slice().sort(function(a,b){ return a.timestamp-b.timestamp; });
+    txns.forEach(function(t){
+      var d = new Date(t.timestamp);
+      var note = '"'+(t.comment||"").replace(/"/g,'""')+'"';
+      rows.push([t.date, pad(d.getHours())+":"+pad(d.getMinutes()), t.amount.toFixed(2), state.currency, note]);
+    });
+    var csv = rows.map(function(r){ return r.join(","); }).join("\n");
+    var blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "groat-expenses-"+todayISO()+".csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
 
   // ---------- finish screen ----------
   function showFinish(){
@@ -969,9 +1183,11 @@ function ensureAuth(){
       budget: budget, currency: currency||"$",
       startDate: start, endDate: endDateISO,
       transactions: [],
+      categories: DEFAULT_CATEGORIES.slice(),
+      rollover: false,
       dayStartBudget: budget/daysBetweenInclusive(start,endDateISO),
       dayStartDate: start,
-      theme: (state && state.theme) || "dark",
+      theme: (state && state.theme) || "light",
       finished: false
     };
     persist();
@@ -980,12 +1196,6 @@ function ensureAuth(){
 
   // ---------- event wiring ----------
   function wire(){
-    // theme toggle (top bar quick button)
-    document.getElementById("themeBtn").addEventListener("click", function(){
-      state.theme = state.theme==="light" ? "dark" : "light";
-      persist(); applyTheme();
-    });
-
     // settings
     document.getElementById("settingsBtn").addEventListener("click", openSettings);
     document.getElementById("settingsBack").addEventListener("click", closeSettings);
@@ -993,6 +1203,13 @@ function ensureAuth(){
       state.theme = state.theme==="light" ? "dark" : "light";
       persist(); applyTheme();
     });
+    document.getElementById("rolloverSwitch").addEventListener("click", function(){
+      state.rollover = !state.rollover;
+      document.getElementById("rolloverSwitch").classList.toggle("on", state.rollover);
+      if(CLOUD_ON){ cloudUpdateBudget({ rollover: state.rollover }).catch(function(){}); }
+      persist();
+    });
+    document.getElementById("exportCsvRow").addEventListener("click", exportCsv);
     document.getElementById("saveSettings").addEventListener("click", function(){
       var b = parseFloat(document.getElementById("setBudget").value);
       var e = document.getElementById("setEndDate").value;
@@ -1145,11 +1362,41 @@ function ensureAuth(){
       sheetStartY=null;
     }, {passive:true});
 
-    // transaction row tap -> popover
+    // transaction row: tap opens the edit/delete popover; swipe right reveals a pencil affordance
     document.getElementById("sheetList").addEventListener("click", function(e){
+      var editTap = e.target.closest(".txn-edit-reveal");
+      if(editTap){ openPopover(editTap.dataset.id); return; }
       var row = e.target.closest(".txn-row");
       if(row) openPopover(row.dataset.id);
     });
+    (function(){
+      var swipeStartX=null, swipeStartY=null, swipingRow=null, swipeDecided=false;
+      var list = document.getElementById("sheetList");
+      list.addEventListener("touchstart", function(e){
+        var row = e.target.closest(".txn-row");
+        if(!row) return;
+        swipingRow = row; swipeDecided = false;
+        swipeStartX = e.touches[0].clientX; swipeStartY = e.touches[0].clientY;
+        // closing any other swiped-open row
+        list.querySelectorAll(".txn-row.swiped").forEach(function(r){ if(r!==row) r.classList.remove("swiped"); });
+      }, {passive:true});
+      list.addEventListener("touchmove", function(e){
+        if(!swipingRow) return;
+        var dx = e.touches[0].clientX - swipeStartX;
+        var dy = e.touches[0].clientY - swipeStartY;
+        if(!swipeDecided){
+          if(Math.abs(dx) > Math.abs(dy) + 4) swipeDecided = "horizontal";
+          else if(Math.abs(dy) > 6) swipeDecided = "vertical";
+        }
+      }, {passive:true});
+      list.addEventListener("touchend", function(e){
+        if(!swipingRow || swipeDecided!=="horizontal"){ swipingRow=null; return; }
+        var dx = e.changedTouches[0].clientX - swipeStartX;
+        if(dx > 40) swipingRow.classList.add("swiped");
+        else if(dx < -20) swipingRow.classList.remove("swiped");
+        swipingRow = null;
+      }, {passive:true});
+    })();
     document.getElementById("overlayDim").addEventListener("click", closePopover);
     document.getElementById("popDelete").addEventListener("click", function(){
       if(!activePopoverTxnId) return;
@@ -1178,9 +1425,10 @@ function ensureAuth(){
 
     document.getElementById("finNewBudget").addEventListener("click", function(){
       if(confirm("Start a new budget? This leaves the current one behind.")){
+        var leftover = state.rollover ? Math.max(0, state.budget - spentTotal()) : 0;
         unsubscribeCloud();
         document.getElementById("finishScreen").style.display="none";
-        document.getElementById("obBudget").value="";
+        document.getElementById("obBudget").value = leftover>0 ? leftover.toFixed(2) : "";
         pendingChoice = "local";
         showOnboard();
       }
@@ -1202,21 +1450,27 @@ function ensureAuth(){
     wire();
 
     if(cloudReady && BUDGET_CODE){
-      // Previously linked to a shared budget — reconnect automatically.
-      document.getElementById("onboard").style.display = "flex";
-      obShowStep("obLoading");
+      // Show whatever we already have locally right away — instant, and correct
+      // even fully offline. The live listener below then silently takes over
+      // the moment a connection (or the Firestore offline cache) is available.
+      var cached = await restore();
+      if(cached && cached.budget){
+        state = cached;
+        applyTheme();
+        recompute();
+        if(state.finished){ showFinish(); } else { revealMainFromLocalState(); }
+      } else {
+        document.getElementById("onboard").style.display = "flex";
+        obShowStep("obLoading");
+      }
       try{
         await ensureAuth();
         subscribeCloud(BUDGET_CODE);
       }catch(e){
-        // Couldn't reconnect (offline?) — fall back to whatever we have cached locally.
-        state = await restore();
-        if(state && state.budget){
-          applyTheme(); recompute();
-          if(state.finished) showFinish(); else revealMainFromLocalState();
-        } else {
-          showOnboard();
-        }
+        // No connection and no cached auth session — nothing more we can do
+        // until it's back online. If we also had nothing cached, send them
+        // to onboarding rather than leaving a spinner up forever.
+        if(!cached || !cached.budget) showOnboard();
       }
       return;
     }
@@ -1232,7 +1486,7 @@ function ensureAuth(){
         renderMain(); renderHistory();
       }
     } else {
-      state = {theme:"dark"};
+      state = {theme:"light"};
       applyTheme();
       showOnboard();
     }

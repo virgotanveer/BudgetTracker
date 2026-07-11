@@ -1,7 +1,7 @@
-// Buckwheat — service worker
+// Groat — service worker
 // Cache-first app shell so the whole app works offline after the first visit.
 // Bump CACHE_NAME whenever index.html/manifest/icons change so clients pick up the update.
-const CACHE_NAME = "buckwheat-v2";
+const CACHE_NAME = "groat-v3";
 const SHELL_FILES = [
   "./",
   "./index.html",

@@ -1,4 +1,4 @@
-# Buckwheat — real-time shared budgets
+# Groat — real-time shared budgets
 
 This app works two ways:
 
