@@ -1,7 +1,7 @@
 // Buckwheat — service worker
 // Cache-first app shell so the whole app works offline after the first visit.
 // Bump CACHE_NAME whenever index.html/manifest/icons change so clients pick up the update.
-const CACHE_NAME = "buckwheat-v1";
+const CACHE_NAME = "buckwheat-v2";
 const SHELL_FILES = [
   "./",
   "./index.html",
@@ -11,6 +11,10 @@ const SHELL_FILES = [
   "./icons/icon-512-maskable.png",
   "./icons/apple-touch-icon.png"
 ];
+// Static asset hosts safe to cache (fonts + the Firebase SDK's own JS files).
+// Deliberately excludes firestore.googleapis.com / identitytoolkit — that's live
+// data traffic and should always go straight to the network, never the cache.
+const CACHEABLE_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "www.gstatic.com"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -29,14 +33,18 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  // Only handle same-origin GET requests; let everything else (fonts CDN, etc.) hit the network normally.
   if (event.request.method !== "GET") return;
+
+  const url = new URL(event.request.url);
+  const isSameOrigin = url.origin === self.location.origin;
+  const isCacheableCdn = CACHEABLE_HOSTS.indexOf(url.hostname) !== -1;
+  if (!isSameOrigin && !isCacheableCdn) return; // let live data traffic (Firestore, auth) hit the network untouched
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const network = fetch(event.request)
         .then((response) => {
-          if (response && response.status === 200 && event.request.url.startsWith(self.location.origin)) {
+          if (response && response.status === 200) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }

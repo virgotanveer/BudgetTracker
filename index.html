@@ -347,21 +347,67 @@
 
   <!-- ONBOARDING -->
   <div class="onboard" id="onboard">
-    <h1>Buckwheat</h1>
-    <p class="tag">Set a total budget and a period. Each day's spending limit is recalculated automatically from what's left — so a big day today means leaner days ahead, and saving today means more room tomorrow.</p>
-    <label class="field-label">Total budget</label>
-    <input class="field" id="obBudget" type="number" inputmode="decimal" placeholder="0">
-    <label class="field-label">Currency symbol</label>
-    <input class="field small" id="obCurrency" type="text" maxlength="3" value="$">
-    <label class="field-label">Period</label>
-    <div class="chip-row" id="obChips">
-      <button class="chip" data-days="7">1 week</button>
-      <button class="chip active" data-days="30">1 month</button>
-      <button class="chip" data-days="90">3 months</button>
-      <button class="chip" data-days="custom">Custom end date</button>
+
+    <!-- Step 0: choose local vs shared (only shown when Firestore is configured) -->
+    <div id="obChoice" style="display:none; flex-direction:column; flex:1;">
+      <h1>Buckwheat</h1>
+      <p class="tag">Track a daily budget solo, or share one with a partner so you both see every expense the moment it's added.</p>
+      <button class="ghost-btn" id="choiceNew" style="text-align:left; margin-top:6px;">
+        <div style="font-weight:600; margin-bottom:2px;">Start a shared budget</div>
+        <div style="font-size:12px; color:var(--text-dim); font-weight:400;">Get a code to share with your partner</div>
+      </button>
+      <button class="ghost-btn" id="choiceJoin" style="text-align:left;">
+        <div style="font-weight:600; margin-bottom:2px;">Join with a code</div>
+        <div style="font-size:12px; color:var(--text-dim); font-weight:400;">Your partner already started one</div>
+      </button>
+      <button class="ghost-btn" id="choiceLocal" style="text-align:left;">
+        <div style="font-weight:600; margin-bottom:2px;">Just this device</div>
+        <div style="font-size:12px; color:var(--text-dim); font-weight:400;">No syncing, kept only on this phone</div>
+      </button>
     </div>
-    <input class="field small" id="obEndDate" type="date" style="display:none;">
-    <button class="primary-btn" id="obStart">Start budgeting</button>
+
+    <!-- Step: join with a code -->
+    <div id="obJoin" style="display:none; flex-direction:column; flex:1;">
+      <h1>Join a budget</h1>
+      <p class="tag">Enter the code your partner shared with you.</p>
+      <label class="field-label">Sync code</label>
+      <input class="field" id="joinCode" type="text" maxlength="6" placeholder="ABC123" style="text-transform:uppercase; letter-spacing:.1em;">
+      <div id="joinError" style="display:none; color:var(--danger); font-size:13px; margin:-14px 0 18px;">That code wasn't found. Check it and try again.</div>
+      <button class="primary-btn" id="joinSubmit">Join</button>
+      <button class="ghost-btn" id="joinBack">Back</button>
+    </div>
+
+    <!-- Step: budget setup form (used for both local-only and new shared budgets) -->
+    <div id="obForm" style="display:none; flex-direction:column; flex:1;">
+      <h1>Buckwheat</h1>
+      <p class="tag">Set a total budget and a period. Each day's spending limit is recalculated automatically from what's left — so a big day today means leaner days ahead, and saving today means more room tomorrow.</p>
+      <label class="field-label">Total budget</label>
+      <input class="field" id="obBudget" type="number" inputmode="decimal" placeholder="0">
+      <label class="field-label">Currency symbol</label>
+      <input class="field small" id="obCurrency" type="text" maxlength="3" value="$">
+      <label class="field-label">Period</label>
+      <div class="chip-row" id="obChips">
+        <button class="chip" data-days="7">1 week</button>
+        <button class="chip active" data-days="30">1 month</button>
+        <button class="chip" data-days="90">3 months</button>
+        <button class="chip" data-days="custom">Custom end date</button>
+      </div>
+      <input class="field small" id="obEndDate" type="date" style="display:none;">
+      <button class="primary-btn" id="obStart">Start budgeting</button>
+    </div>
+
+    <!-- Step: show generated code after creating a shared budget -->
+    <div id="obShare" style="display:none; flex-direction:column; flex:1; align-items:center; justify-content:center; text-align:center;">
+      <div class="hero-label">Your sync code</div>
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:52px; font-weight:600; letter-spacing:.06em; margin:16px 0;" id="shareCodeVal">------</div>
+      <p class="tag">Send this to your partner. When they enter it, your budgets stay in sync in real time.</p>
+      <button class="ghost-btn" id="shareCopy" style="width:100%;">Copy code</button>
+      <button class="primary-btn" id="shareContinue" style="width:100%;">Continue</button>
+    </div>
+
+    <div id="obLoading" style="display:none; flex:1; align-items:center; justify-content:center; flex-direction:column;">
+      <div class="hero-label">Connecting…</div>
+    </div>
   </div>
 
   <!-- SETTINGS -->
@@ -371,6 +417,10 @@
       <h2>Settings</h2>
     </div>
     <div class="settings-body">
+      <div class="setting-row" id="syncRow" style="display:none;">
+        <div><div class="lbl">Sync code: <span id="syncCodeDisplay">------</span></div><div class="sub" id="syncStatusText">Synced live</div></div>
+        <button class="chip active" id="syncCopyBtn" style="white-space:nowrap;">Copy</button>
+      </div>
       <div class="setting-row">
         <div><div class="lbl">Total budget</div><div class="sub">Currently <span id="setBudgetVal">0</span></div></div>
         <input class="field small" id="setBudget" type="number" inputmode="decimal" style="width:110px; margin:0; padding:10px 12px; font-size:15px;">
@@ -393,6 +443,7 @@
       </div>
       <button class="ghost-btn" id="saveSettings" style="margin-top:20px;">Save changes</button>
       <button class="ghost-btn" id="endPeriodBtn" style="color:var(--danger); border-color:var(--danger-soft);">End this budget now</button>
+      <button class="ghost-btn" id="leaveSyncBtn" style="display:none;">Unlink this device</button>
     </div>
   </div>
 
@@ -424,11 +475,69 @@
 
 </div>
 
-<script>
+<script type="module">
+// ============================================================
+// Firebase / Firestore — real-time shared budget sync.
+//
+// 1. Create a free project at https://console.firebase.google.com
+// 2. Build > Firestore Database > Create database (start in production mode is fine).
+// 3. Build > Authentication > Sign-in method > enable "Anonymous".
+// 4. Project settings (gear icon) > General > "Your apps" > Web app (</>) > copy the config below.
+// 5. Paste your config into FIREBASE_CONFIG here, redeploy.
+// 6. In Firestore > Rules, paste the ruleset from the README and Publish.
+//
+// If you leave the placeholder values below untouched, the app runs perfectly
+// well in local-only, single-device mode — nothing breaks.
+// ============================================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot,
+  collection, addDoc, deleteDoc, enableIndexedDbPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+let fbApp=null, db=null, fbAuth=null, cloudReady=false;
+try{
+  if(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf("YOUR_")!==0){
+    fbApp = initializeApp(FIREBASE_CONFIG);
+    db = getFirestore(fbApp);
+    fbAuth = getAuth(fbApp);
+    enableIndexedDbPersistence(db).catch(function(){ /* multiple tabs open, fine */ });
+    cloudReady = true;
+  }
+}catch(e){ console.warn("Firebase not configured — running local-only.", e); cloudReady = false; }
+
+function ensureAuth(){
+  return new Promise(function(resolve, reject){
+    if(!cloudReady){ reject(new Error("no-config")); return; }
+    var unsub = onAuthStateChanged(fbAuth, function(user){
+      unsub();
+      if(user){ resolve(user); return; }
+      signInAnonymously(fbAuth).then(function(cred){ resolve(cred.user); }).catch(reject);
+    });
+  });
+}
+
 (function(){
   "use strict";
 
   var STORAGE_KEY = "buckwheat_state_v1";
+  var CODE_KEY = "buckwheat_budget_code";
+  var BUDGET_CODE = localStorage.getItem(CODE_KEY) || null;
+  var CLOUD_ON = false;
+  var unsubBudgetDoc = null, unsubTxnCol = null;
+  var pendingChoice = "local"; // "new" | "local" — which onboarding path the user picked
+  var awaitingShareConfirm = false; // true while the "here's your code" screen is up
+
   var state = null;
   var entryValue = "0";
   var activePopoverTxnId = null;
@@ -479,6 +588,113 @@
     return localLoad();
   }
 
+  // ---------- cloud sync (Firestore) ----------
+  function generateCode(){
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I to avoid mixups
+    var s = "";
+    for(var i=0;i<6;i++) s += chars[Math.floor(Math.random()*chars.length)];
+    return s;
+  }
+  function setSyncStatus(text){
+    var el = document.getElementById("syncStatusText");
+    if(el) el.textContent = text;
+  }
+  function showSyncUI(){
+    var row = document.getElementById("syncRow");
+    var leaveBtn = document.getElementById("leaveSyncBtn");
+    if(row){ row.style.display = CLOUD_ON ? "flex" : "none"; }
+    if(leaveBtn){ leaveBtn.style.display = CLOUD_ON ? "block" : "none"; }
+    var codeEl = document.getElementById("syncCodeDisplay");
+    if(codeEl && BUDGET_CODE) codeEl.textContent = BUDGET_CODE;
+  }
+  function createSharedBudget(budget, currency, endISO){
+    var code = generateCode();
+    var start = todayISO();
+    return ensureAuth().then(function(){
+      return setDoc(doc(db,"budgets",code), {
+        budget: budget, currency: currency, startDate: start, endDate: endISO,
+        finished: false, createdAt: Date.now()
+      });
+    }).then(function(){ return code; });
+  }
+  function joinSharedBudget(code){
+    return ensureAuth().then(function(){
+      return getDoc(doc(db,"budgets",code));
+    }).then(function(snap){
+      if(!snap.exists()) throw new Error("not-found");
+      return snap.data();
+    });
+  }
+  function subscribeCloud(code){
+    CLOUD_ON = true;
+    BUDGET_CODE = code;
+    localStorage.setItem(CODE_KEY, code);
+    if(unsubBudgetDoc) unsubBudgetDoc();
+    if(unsubTxnCol) unsubTxnCol();
+
+    unsubBudgetDoc = onSnapshot(doc(db,"budgets",code), function(snap){
+      if(!snap.exists()) return;
+      var d = snap.data();
+      if(!state) state = {};
+      state.budget = d.budget;
+      state.currency = d.currency;
+      state.startDate = d.startDate;
+      state.endDate = d.endDate;
+      state.finished = !!d.finished;
+      if(!state.theme) state.theme = "dark";
+      if(!state.transactions) state.transactions = [];
+      if(!state.dayStartDate) state.dayStartDate = "";
+      localSave();
+      setSyncStatus("Synced live");
+      showSyncUI();
+      if(!awaitingShareConfirm) revealAppFromCloud();
+    }, function(){ setSyncStatus("Sync error — check connection"); });
+
+    unsubTxnCol = onSnapshot(collection(db,"budgets",code,"transactions"), function(snap){
+      var arr = [];
+      snap.forEach(function(d){
+        var v = d.data();
+        arr.push({ id:d.id, amount:v.amount, comment:v.comment||"", date:v.date, timestamp:v.timestamp||Date.now() });
+      });
+      if(!state) state = {};
+      state.transactions = arr;
+      localSave();
+      if(document.getElementById("mainScreen").style.display==="block"){ renderMain(); renderHistory(); }
+    }, function(){ setSyncStatus("Sync error — check connection"); });
+  }
+  function unsubscribeCloud(){
+    if(unsubBudgetDoc){ unsubBudgetDoc(); unsubBudgetDoc=null; }
+    if(unsubTxnCol){ unsubTxnCol(); unsubTxnCol=null; }
+    CLOUD_ON = false;
+    BUDGET_CODE = null;
+    localStorage.removeItem(CODE_KEY);
+  }
+  function revealAppFromCloud(){
+    if(!state) return;
+    document.getElementById("onboard").style.display = "none";
+    if(state.finished){ showFinish(); return; }
+    document.getElementById("finishScreen").style.display = "none";
+    document.getElementById("mainScreen").style.display = "block";
+    applyTheme();
+    recompute();
+    renderMain();
+    renderHistory();
+  }
+  function cloudAddTransaction(amount, comment){
+    return addDoc(collection(db,"budgets",BUDGET_CODE,"transactions"), {
+      amount: amount, comment: comment, date: todayISO(), timestamp: Date.now()
+    });
+  }
+  function cloudDeleteTransaction(id){
+    return deleteDoc(doc(db,"budgets",BUDGET_CODE,"transactions",id));
+  }
+  function cloudUpdateTransactionComment(id, comment){
+    return updateDoc(doc(db,"budgets",BUDGET_CODE,"transactions",id), { comment: comment });
+  }
+  function cloudUpdateBudget(fields){
+    return updateDoc(doc(db,"budgets",BUDGET_CODE), fields);
+  }
+
   // ---------- state / budget logic ----------
   function spentTotal(){
     var s=0; for(var i=0;i<state.transactions.length;i++) s+=state.transactions[i].amount; return s;
@@ -493,7 +709,11 @@
     if(!state) return;
     var tISO = todayISO();
     if(tISO > state.endDate){
-      state.finished = true; persist(); return;
+      if(!state.finished){
+        state.finished = true; persist();
+        if(CLOUD_ON) cloudUpdateBudget({finished:true}).catch(function(){});
+      }
+      return;
     }
     if(state.dayStartDate !== tISO){
       var remaining = state.budget - spentTotal();
@@ -591,6 +811,20 @@
     return months[d.getMonth()]+" "+d.getDate();
   }
   function escapeHtml(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+  function copyToClipboard(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).catch(function(){ fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand("copy"); }catch(e){ /* ignore */ }
+    document.body.removeChild(ta);
+  }
 
   // ---------- entry overlay ----------
   function openEntry(){
@@ -625,14 +859,19 @@
     var amt = parseFloat(entryValue)||0;
     if(amt<=0){ closeEntry(); return; }
     var comment = document.getElementById("entryComment").value.trim();
-    state.transactions.push({
-      id: "t"+Date.now()+Math.floor(Math.random()*1000),
-      amount: amt, comment: comment, date: todayISO(), timestamp: Date.now()
-    });
-    persist();
     closeEntry();
-    renderMain();
-    renderHistory();
+    if(CLOUD_ON){
+      cloudAddTransaction(amt, comment).catch(function(){ alert("Couldn't sync that expense — check your connection."); });
+      // the transactions onSnapshot listener will update the UI for us
+    } else {
+      state.transactions.push({
+        id: "t"+Date.now()+Math.floor(Math.random()*1000),
+        amount: amt, comment: comment, date: todayISO(), timestamp: Date.now()
+      });
+      persist();
+      renderMain();
+      renderHistory();
+    }
   }
 
   // ---------- popover ----------
@@ -659,6 +898,7 @@
     document.getElementById("setBudgetVal").textContent = state.currency+fmt(state.budget);
     document.getElementById("setEndDate").value = state.endDate;
     document.getElementById("setCurrency").value = state.currency;
+    showSyncUI();
     document.getElementById("settingsPanel").classList.add("open");
   }
   function closeSettings(){ document.getElementById("settingsPanel").classList.remove("open"); }
@@ -699,10 +939,31 @@
   }
 
   // ---------- onboarding ----------
-  function showOnboard(){
-    document.getElementById("onboard").style.display="flex";
+  var OB_STEPS = ["obChoice","obJoin","obForm","obShare","obLoading"];
+  function obShowStep(id){
+    OB_STEPS.forEach(function(s){
+      var el = document.getElementById(s);
+      if(el) el.style.display = (s===id) ? "flex" : "none";
+    });
   }
-  function startBudget(budget, currency, endDateISO){
+  function showOnboard(){
+    document.getElementById("onboard").style.display = "flex";
+    if(cloudReady){
+      obShowStep("obChoice");
+    } else {
+      obShowStep("obForm");
+    }
+  }
+  function revealMainFromLocalState(){
+    document.getElementById("onboard").style.display="none";
+    document.getElementById("finishScreen").style.display="none";
+    document.getElementById("mainScreen").style.display="block";
+    applyTheme();
+    showSyncUI();
+    renderMain();
+    renderHistory();
+  }
+  function startLocalBudget(budget, currency, endDateISO){
     var start = todayISO();
     state = {
       budget: budget, currency: currency||"$",
@@ -714,12 +975,7 @@
       finished: false
     };
     persist();
-    document.getElementById("onboard").style.display="none";
-    document.getElementById("finishScreen").style.display="none";
-    document.getElementById("mainScreen").style.display="block";
-    applyTheme();
-    renderMain();
-    renderHistory();
+    revealMainFromLocalState();
   }
 
   // ---------- event wiring ----------
@@ -741,19 +997,71 @@
       var b = parseFloat(document.getElementById("setBudget").value);
       var e = document.getElementById("setEndDate").value;
       var c = document.getElementById("setCurrency").value.trim()||"$";
-      if(b>0) state.budget = b;
-      if(e) state.endDate = e;
-      state.currency = c;
-      state.dayStartDate = ""; // force recompute
-      persist(); closeSettings(); renderMain(); renderHistory();
+      if(CLOUD_ON){
+        var fields = {};
+        if(b>0) fields.budget = b;
+        if(e) fields.endDate = e;
+        fields.currency = c;
+        cloudUpdateBudget(fields).catch(function(){ alert("Couldn't sync settings — check your connection."); });
+        state.dayStartDate = ""; // force local recompute once the snapshot lands
+        closeSettings();
+      } else {
+        if(b>0) state.budget = b;
+        if(e) state.endDate = e;
+        state.currency = c;
+        state.dayStartDate = ""; // force recompute
+        persist(); closeSettings(); renderMain(); renderHistory();
+      }
     });
     document.getElementById("endPeriodBtn").addEventListener("click", function(){
-      if(confirm("End this budget period now and see the summary?")){
-        var y = new Date(); y.setDate(y.getDate()-1);
-        state.endDate = toISO(y);
+      if(!confirm("End this budget period now and see the summary?")) return;
+      var y = new Date(); y.setDate(y.getDate()-1);
+      var yISO = toISO(y);
+      if(CLOUD_ON){
+        cloudUpdateBudget({ endDate: yISO, finished: true }).catch(function(){});
+      } else {
+        state.endDate = yISO;
         state.finished = true; persist();
-        closeSettings(); showFinish();
       }
+      closeSettings(); showFinish();
+    });
+    document.getElementById("leaveSyncBtn").addEventListener("click", function(){
+      if(!confirm("Unlink this device from the shared budget? You'll keep a local copy of the current data, but it won't stay in sync anymore.")) return;
+      unsubscribeCloud();
+      showSyncUI();
+      closeSettings();
+    });
+    document.getElementById("syncCopyBtn").addEventListener("click", function(){
+      if(!BUDGET_CODE) return;
+      copyToClipboard(BUDGET_CODE);
+    });
+
+    // onboarding: step 0 — choice
+    document.getElementById("choiceNew").addEventListener("click", function(){
+      pendingChoice = "new";
+      obShowStep("obForm");
+    });
+    document.getElementById("choiceLocal").addEventListener("click", function(){
+      pendingChoice = "local";
+      obShowStep("obForm");
+    });
+    document.getElementById("choiceJoin").addEventListener("click", function(){
+      document.getElementById("joinError").style.display = "none";
+      document.getElementById("joinCode").value = "";
+      obShowStep("obJoin");
+    });
+    document.getElementById("joinBack").addEventListener("click", function(){ obShowStep("obChoice"); });
+    document.getElementById("joinSubmit").addEventListener("click", function(){
+      var code = document.getElementById("joinCode").value.trim().toUpperCase();
+      if(code.length<4){ alert("Enter the code your partner gave you."); return; }
+      obShowStep("obLoading");
+      joinSharedBudget(code).then(function(){
+        subscribeCloud(code);
+        // revealAppFromCloud() fires once the first snapshot arrives
+      }).catch(function(){
+        obShowStep("obJoin");
+        document.getElementById("joinError").style.display = "block";
+      });
     });
 
     // onboarding chips
@@ -779,7 +1087,28 @@
         var d = new Date(); d.setDate(d.getDate()+parseInt(activeChip.dataset.days)-1);
         endISO = toISO(d);
       }
-      startBudget(budget, currency, endISO);
+      if(pendingChoice==="new" && cloudReady){
+        obShowStep("obLoading");
+        awaitingShareConfirm = true;
+        createSharedBudget(budget, currency, endISO).then(function(code){
+          subscribeCloud(code);
+          document.getElementById("shareCodeVal").textContent = code;
+          obShowStep("obShare");
+        }).catch(function(){
+          awaitingShareConfirm = false;
+          alert("Couldn't create a shared budget — check your connection, or choose 'Just this device' instead.");
+          obShowStep("obForm");
+        });
+      } else {
+        startLocalBudget(budget, currency, endISO);
+      }
+    });
+    document.getElementById("shareCopy").addEventListener("click", function(){
+      copyToClipboard(document.getElementById("shareCodeVal").textContent);
+    });
+    document.getElementById("shareContinue").addEventListener("click", function(){
+      awaitingShareConfirm = false;
+      revealAppFromCloud();
     });
 
     // FAB + entry keypad
@@ -824,21 +1153,35 @@
     document.getElementById("overlayDim").addEventListener("click", closePopover);
     document.getElementById("popDelete").addEventListener("click", function(){
       if(!activePopoverTxnId) return;
-      state.transactions = state.transactions.filter(function(t){return t.id!==activePopoverTxnId;});
-      persist(); closePopover(); renderMain(); renderHistory();
+      var id = activePopoverTxnId;
+      closePopover();
+      if(CLOUD_ON){
+        cloudDeleteTransaction(id).catch(function(){ alert("Couldn't sync that delete — check your connection."); });
+      } else {
+        state.transactions = state.transactions.filter(function(t){return t.id!==id;});
+        persist(); renderMain(); renderHistory();
+      }
     });
     document.getElementById("popEdit").addEventListener("click", function(){
       if(!activePopoverTxnId) return;
-      var t = state.transactions.find(function(x){return x.id===activePopoverTxnId;});
-      var nv = prompt("Edit note:", t.comment||"");
-      if(nv!==null){ t.comment = nv.trim(); persist(); renderHistory(); }
+      var id = activePopoverTxnId;
+      var t = state.transactions.find(function(x){return x.id===id;});
+      var nv = prompt("Edit note:", t?t.comment||"":"");
       closePopover();
+      if(nv===null) return;
+      if(CLOUD_ON){
+        cloudUpdateTransactionComment(id, nv.trim()).catch(function(){ alert("Couldn't sync that edit — check your connection."); });
+      } else {
+        t.comment = nv.trim(); persist(); renderHistory();
+      }
     });
 
     document.getElementById("finNewBudget").addEventListener("click", function(){
-      if(confirm("Start a new budget? This clears the previous period's expenses.")){
+      if(confirm("Start a new budget? This leaves the current one behind.")){
+        unsubscribeCloud();
         document.getElementById("finishScreen").style.display="none";
         document.getElementById("obBudget").value="";
+        pendingChoice = "local";
         showOnboard();
       }
     });
@@ -857,6 +1200,27 @@
     buildGrain();
     addFab();
     wire();
+
+    if(cloudReady && BUDGET_CODE){
+      // Previously linked to a shared budget — reconnect automatically.
+      document.getElementById("onboard").style.display = "flex";
+      obShowStep("obLoading");
+      try{
+        await ensureAuth();
+        subscribeCloud(BUDGET_CODE);
+      }catch(e){
+        // Couldn't reconnect (offline?) — fall back to whatever we have cached locally.
+        state = await restore();
+        if(state && state.budget){
+          applyTheme(); recompute();
+          if(state.finished) showFinish(); else revealMainFromLocalState();
+        } else {
+          showOnboard();
+        }
+      }
+      return;
+    }
+
     state = await restore();
     if(state && state.budget){
       applyTheme();
@@ -864,6 +1228,7 @@
       if(state.finished){ showFinish(); }
       else{
         document.getElementById("mainScreen").style.display="block";
+        showSyncUI();
         renderMain(); renderHistory();
       }
     } else {
