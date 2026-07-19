@@ -1,7 +1,7 @@
 // Groat — service worker
 // Cache-first app shell so the whole app works offline after the first visit.
 // Bump CACHE_NAME whenever index.html/manifest/icons change so clients pick up the update.
-const CACHE_NAME = "groat-v4";
+const CACHE_NAME = "groat-v5";
 const SHELL_FILES = [
   "./",
   "./index.html",
@@ -52,6 +52,33 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => cached); // offline: fall back to cache
       return cached || network;
+    })
+  );
+});
+
+// Real background push — fires even if the app/tab is fully closed, as long as the
+// browser is running. Sent by the Cloud Function in /functions (see README for setup).
+// Only does anything once you've configured VAPID_KEY in index.html and deployed the function.
+self.addEventListener("push", (event) => {
+  let payload = { title: "Groat", body: "You have a budget update." };
+  try{ if(event.data) payload = event.data.json(); }catch(e){}
+  const title = (payload.notification && payload.notification.title) || payload.title || "Groat";
+  const body = (payload.notification && payload.notification.body) || payload.body || "";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: body,
+      icon: "icons/icon-192.png",
+      badge: "icons/icon-192.png"
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window" }).then((clients) => {
+      for (const client of clients) { if ("focus" in client) return client.focus(); }
+      if (self.clients.openWindow) return self.clients.openWindow("./");
     })
   );
 });

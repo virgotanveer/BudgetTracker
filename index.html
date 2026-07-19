@@ -362,6 +362,18 @@
   .cat-bar-fill{ height:100%; border-radius:99px; background:var(--accent); }
   .cat-breakdown-empty{ text-align:center; color:var(--text-faint); font-size:13px; padding:14px 0; }
 
+  .recurring-section{ padding:16px 0; border-bottom:1px solid var(--border); }
+  .recurring-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .recurring-item{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--surface-2); border-radius:14px; padding:11px 14px; margin-top:10px;
+  }
+  .recurring-item .info{ font-size:13.5px; }
+  .recurring-item .info b{ font-family:'Space Grotesk',sans-serif; }
+  .recurring-item .sub{ font-size:11px; color:var(--text-faint); margin-top:2px; }
+  .recurring-item button{ background:none; border:none; color:var(--danger); font-size:13px; cursor:pointer; font-weight:600; }
+  .recurring-empty{ font-size:12.5px; color:var(--text-faint); margin-top:10px; }
+
   /* ---------- finish screen ---------- */
   .finish{ position:absolute; inset:0; z-index:25; background:var(--bg); display:flex; flex-direction:column; padding:8vh 26px 26px; overflow-y:auto; }
   .finish h1{ font-family:'Baloo 2',sans-serif; font-size:28px; margin:0 0 4px; }
@@ -477,6 +489,7 @@
         <div style="font-weight:600; margin-bottom:2px;">Just this device</div>
         <div style="font-size:12px; color:var(--text-dim); font-weight:400;">No syncing, kept only on this phone</div>
       </button>
+      <button class="ghost-btn" id="choiceCancelAdd" style="display:none;">Cancel</button>
     </div>
 
     <!-- Step: join with a code -->
@@ -571,6 +584,9 @@
         <div><div class="lbl">Sync code: <span id="syncCodeDisplay">------</span></div><div class="sub" id="syncStatusText">Synced live</div></div>
         <button class="chip active" id="syncCopyBtn" style="white-space:nowrap;">Copy</button>
       </div>
+      <div class="setting-row" id="presenceRow" style="display:none;">
+        <div><div class="lbl">Partner</div><div class="sub" id="presenceText">No partner connected yet</div></div>
+      </div>
       <div class="setting-row">
         <div><div class="lbl">Total budget</div><div class="sub">Currently <span id="setBudgetVal">0</span></div></div>
         <input class="field small" id="setBudget" type="number" inputmode="decimal" style="width:110px; margin:0; padding:10px 12px; font-size:15px;">
@@ -587,6 +603,15 @@
         <div><div class="lbl">Rest</div><div class="sub">Carry leftover money into your next budget</div></div>
         <div class="switch" id="rolloverSwitch"><i></i></div>
       </div>
+
+      <div class="recurring-section">
+        <div class="recurring-head">
+          <div><div class="lbl">Recurring expenses</div><div class="sub">Auto-added on the day of the month you choose</div></div>
+          <button class="chip active" id="addRecurringBtn">+ Add</button>
+        </div>
+        <div id="recurringList"></div>
+      </div>
+
       <div class="setting-row">
         <div><div class="lbl">Dark theme</div></div>
         <div class="switch on" id="themeSwitch"><i></i></div>
@@ -603,6 +628,14 @@
         <div><div class="lbl">Export to CSV</div><div class="sub">Download every expense as a spreadsheet file</div></div>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
       </div>
+      <div class="setting-row" id="pastBudgetsRow" style="cursor:pointer;">
+        <div><div class="lbl">Past budgets</div><div class="sub">Browse previous finished periods</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+      <div class="setting-row" id="walletsRow" style="cursor:pointer;">
+        <div><div class="lbl">Wallets</div><div class="sub" id="walletsRowSub">Switch or add another budget</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
       <div class="setting-row" id="installRow" style="display:none;">
         <div><div class="lbl">Install app</div><div class="sub">Add Groat to your home screen</div></div>
         <button class="chip active" id="installBtn" style="white-space:nowrap;">Install</button>
@@ -610,6 +643,29 @@
       <button class="ghost-btn" id="saveSettings" style="margin-top:20px;">Save changes</button>
       <button class="ghost-btn" id="endPeriodBtn" style="color:var(--danger); border-color:var(--danger-soft);">End this budget now</button>
       <button class="ghost-btn" id="leaveSyncBtn" style="display:none;">Unlink this device</button>
+    </div>
+  </div>
+
+  <!-- PAST BUDGETS PANEL -->
+  <div class="settings-panel" id="historyPanel">
+    <div class="settings-head">
+      <button class="icon-btn" id="historyBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2>Past budgets</h2>
+    </div>
+    <div class="settings-body" id="historyPanelBody">
+      <div class="recurring-empty">Loading…</div>
+    </div>
+  </div>
+
+  <!-- WALLETS PANEL -->
+  <div class="settings-panel" id="walletsPanel">
+    <div class="settings-head">
+      <button class="icon-btn" id="walletsBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2>Wallets</h2>
+    </div>
+    <div class="settings-body">
+      <div id="walletsListBox"></div>
+      <button class="ghost-btn" id="addWalletBtn" style="margin-top:16px;">+ Add another wallet</button>
     </div>
   </div>
 
@@ -668,9 +724,16 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   initializeFirestore, persistentLocalCache, persistentSingleTabManager,
-  doc, getDoc, setDoc, updateDoc, onSnapshot, collection, addDoc, deleteDoc
+  doc, getDoc, setDoc, updateDoc, onSnapshot, collection, addDoc, deleteDoc,
+  getDocs, query, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+// For real background push (works even with the app closed) you also need a VAPID key:
+// Firebase console → Project settings → Cloud Messaging → Web Push certificates → generate one.
+// Leave as-is and push notifications simply stay foreground-only (see README).
+const VAPID_KEY = "YOUR_VAPID_KEY";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCpGRzE6HJzUe_feiyoYCgpA4ugyIJJB2o",
@@ -681,7 +744,7 @@ const FIREBASE_CONFIG = {
   appId: "1:406721643156:web:1c5a0ab43702a1cc3b6a81"
 };
 
-let fbApp=null, db=null, fbAuth=null, cloudReady=false;
+let fbApp=null, db=null, fbAuth=null, fbMessaging=null, cloudReady=false, pushReady=false;
 try{
   if(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf("YOUR_")!==0){
     fbApp = initializeApp(FIREBASE_CONFIG);
@@ -694,6 +757,9 @@ try{
     });
     fbAuth = getAuth(fbApp);
     cloudReady = true;
+    if(VAPID_KEY && VAPID_KEY.indexOf("YOUR_")!==0 && "Notification" in window && "serviceWorker" in navigator){
+      try{ fbMessaging = getMessaging(fbApp); pushReady = true; }catch(e){ pushReady = false; }
+    }
   }
 }catch(e){ console.warn("Firebase not configured — running local-only.", e); cloudReady = false; }
 
@@ -711,13 +777,28 @@ function ensureAuth(){
 (function(){
   "use strict";
 
-  var STORAGE_KEY = "buckwheat_state_v1";
-  var CODE_KEY = "buckwheat_budget_code";
-  var BUDGET_CODE = localStorage.getItem(CODE_KEY) || null;
+  // Legacy single-wallet keys (pre-wallets version) — read once for migration, never written again.
+  var LEGACY_STATE_KEY = "buckwheat_state_v1";
+  var LEGACY_CODE_KEY = "buckwheat_budget_code";
+
+  var WALLETS_INDEX_KEY = "groat_wallets_v1";
+  var ACTIVE_WALLET_KEY = "groat_active_wallet_v1";
+  var walletsIndex = [];      // [{id, name, mode:"local"|"cloud", code}]
+  var activeWalletId = null;
+
+  var BUDGET_CODE = null;     // the active wallet's Firestore code, if mode==="cloud"
   var CLOUD_ON = false;
-  var unsubBudgetDoc = null, unsubTxnCol = null;
+  var unsubBudgetDoc = null, unsubTxnCol = null, unsubPresenceCol = null;
+  var presenceInterval = null;
+  var partnerLastSeen = null;
+  function getDeviceId(){
+    var id = localStorage.getItem("groat_device_id");
+    if(!id){ id = "d"+Date.now()+Math.random().toString(36).slice(2,8); try{ localStorage.setItem("groat_device_id", id); }catch(e){} }
+    return id;
+  }
   var pendingChoice = "local"; // "new" | "local" — which onboarding path the user picked
   var awaitingShareConfirm = false; // true while the "here's your code" screen is up
+  var addingWallet = false;   // true when onboarding is being used to add an *additional* wallet
 
   var state = null;
   var entryValue = "0";
@@ -752,25 +833,88 @@ function ensureAuth(){
   function hasCloudStorage(){
     return (typeof window!=="undefined" && window.storage && typeof window.storage.set==="function");
   }
+
+  // ---------- wallets index (which budgets this device knows about) ----------
+  function walletStateKey(id){ return "groat_wallet_state_"+id; }
+  function loadWalletsIndexRaw(){
+    try{ var raw = localStorage.getItem(WALLETS_INDEX_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+  }
+  function saveWalletsIndex(){
+    try{ localStorage.setItem(WALLETS_INDEX_KEY, JSON.stringify(walletsIndex)); }catch(e){}
+    try{ localStorage.setItem(ACTIVE_WALLET_KEY, activeWalletId||""); }catch(e){}
+  }
+  function migrateLegacyIfNeeded(){
+    var existing = loadWalletsIndexRaw();
+    if(existing && existing.length){
+      walletsIndex = existing;
+      activeWalletId = localStorage.getItem(ACTIVE_WALLET_KEY) || existing[0].id;
+      return;
+    }
+    // First run after the wallets update — fold any pre-existing single budget in as "My Budget".
+    var legacyCode = localStorage.getItem(LEGACY_CODE_KEY);
+    var legacyStateRaw = localStorage.getItem(LEGACY_STATE_KEY);
+    if(legacyCode){
+      var id = "cloud_"+legacyCode;
+      walletsIndex = [{ id:id, name:"My Budget", mode:"cloud", code:legacyCode }];
+      activeWalletId = id;
+      if(legacyStateRaw){ try{ localStorage.setItem(walletStateKey(id), legacyStateRaw); }catch(e){} }
+      saveWalletsIndex();
+    } else if(legacyStateRaw){
+      var lid = "local_"+Date.now();
+      walletsIndex = [{ id:lid, name:"My Budget", mode:"local" }];
+      activeWalletId = lid;
+      try{ localStorage.setItem(walletStateKey(lid), legacyStateRaw); }catch(e){}
+      saveWalletsIndex();
+    } else {
+      walletsIndex = [];
+      activeWalletId = null;
+    }
+  }
+  function getActiveWallet(){
+    for(var i=0;i<walletsIndex.length;i++) if(walletsIndex[i].id===activeWalletId) return walletsIndex[i];
+    return null;
+  }
+  function addWallet(descriptor){
+    walletsIndex.push(descriptor);
+    activeWalletId = descriptor.id;
+    saveWalletsIndex();
+  }
+  function renameWallet(id, name){
+    var w = walletsIndex.find(function(x){return x.id===id;});
+    if(w){ w.name = name; saveWalletsIndex(); }
+  }
+  function removeWallet(id){
+    walletsIndex = walletsIndex.filter(function(x){return x.id!==id;});
+    try{ localStorage.removeItem(walletStateKey(id)); }catch(e){}
+    saveWalletsIndex();
+  }
+  function promptWalletName(defaultName){
+    if(!addingWallet) return defaultName;
+    var n = prompt("Name this wallet:", defaultName);
+    return (n && n.trim()) || defaultName;
+  }
+
   function localSave(){
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ /* storage unavailable */ }
+    if(!activeWalletId) return;
+    try{ localStorage.setItem(walletStateKey(activeWalletId), JSON.stringify(state)); }catch(e){ /* storage unavailable */ }
   }
   function localLoad(){
-    try{ var raw = localStorage.getItem(STORAGE_KEY); return raw?JSON.parse(raw):null; }catch(e){ return null; }
+    if(!activeWalletId) return null;
+    try{ var raw = localStorage.getItem(walletStateKey(activeWalletId)); return raw?JSON.parse(raw):null; }catch(e){ return null; }
   }
   // persist(): fire-and-forget save. Always mirrors to localStorage as a safety net,
   // and additionally writes to Claude's persistent artifact storage when available
   // (needed because plain localStorage can reset inside the in-app preview sandbox).
   function persist(){
     localSave();
-    if(hasCloudStorage()){
-      window.storage.set(STORAGE_KEY, JSON.stringify(state), false).catch(function(){});
+    if(hasCloudStorage() && activeWalletId){
+      window.storage.set(walletStateKey(activeWalletId), JSON.stringify(state), false).catch(function(){});
     }
   }
   async function restore(){
-    if(hasCloudStorage()){
+    if(hasCloudStorage() && activeWalletId){
       try{
-        var res = await window.storage.get(STORAGE_KEY, false);
+        var res = await window.storage.get(walletStateKey(activeWalletId), false);
         if(res && res.value) return JSON.parse(res.value);
       }catch(e){ /* key may not exist yet, fall through */ }
     }
@@ -795,6 +939,7 @@ function ensureAuth(){
     if(leaveBtn){ leaveBtn.style.display = CLOUD_ON ? "block" : "none"; }
     var codeEl = document.getElementById("syncCodeDisplay");
     if(codeEl && BUDGET_CODE) codeEl.textContent = BUDGET_CODE;
+    updatePresenceUI();
   }
   function createSharedBudget(budget, currency, endISO){
     var code = generateCode();
@@ -802,7 +947,7 @@ function ensureAuth(){
     return ensureAuth().then(function(){
       return setDoc(doc(db,"budgets",code), {
         budget: budget, currency: currency, startDate: start, endDate: endISO,
-        finished: false, createdAt: Date.now(), categories: DEFAULT_CATEGORIES, rollover: false
+        finished: false, createdAt: Date.now(), categories: DEFAULT_CATEGORIES, rollover: false, recurring: []
       });
     }).then(function(){ return code; });
   }
@@ -817,9 +962,9 @@ function ensureAuth(){
   function subscribeCloud(code){
     CLOUD_ON = true;
     BUDGET_CODE = code;
-    localStorage.setItem(CODE_KEY, code);
     if(unsubBudgetDoc) unsubBudgetDoc();
     if(unsubTxnCol) unsubTxnCol();
+    if(unsubPresenceCol) unsubPresenceCol();
 
     unsubBudgetDoc = onSnapshot(doc(db,"budgets",code), function(snap){
       if(!snap.exists()) return;
@@ -832,6 +977,7 @@ function ensureAuth(){
       state.finished = !!d.finished;
       state.categories = (d.categories && d.categories.length) ? d.categories : DEFAULT_CATEGORIES;
       state.rollover = !!d.rollover;
+      state.recurring = d.recurring || [];
       if(!state.theme) state.theme = "light";
       if(!state.transactions) state.transactions = [];
       if(!state.dayStartDate) state.dayStartDate = "";
@@ -850,15 +996,56 @@ function ensureAuth(){
       if(!state) state = {};
       state.transactions = arr;
       localSave();
-      if(document.getElementById("mainScreen").style.display==="block"){ renderMain(); renderHistory(); }
+      if(document.getElementById("mainScreen").style.display==="block"){ renderMain(); renderHistory(); checkRecurring(); }
     }, function(){ setSyncStatus("Sync error — check connection"); });
+
+    unsubPresenceCol = onSnapshot(collection(db,"budgets",code,"presence"), function(snap){
+      var myId = getDeviceId();
+      var others = [];
+      snap.forEach(function(d){
+        var v = d.data();
+        if(v.deviceId !== myId && v.lastSeen) others.push(v.lastSeen);
+      });
+      partnerLastSeen = others.length ? Math.max.apply(null, others) : null;
+      updatePresenceUI();
+    }, function(){});
+
+    writePresence();
+    if(presenceInterval) clearInterval(presenceInterval);
+    presenceInterval = setInterval(writePresence, 20000);
   }
   function unsubscribeCloud(){
     if(unsubBudgetDoc){ unsubBudgetDoc(); unsubBudgetDoc=null; }
     if(unsubTxnCol){ unsubTxnCol(); unsubTxnCol=null; }
+    if(unsubPresenceCol){ unsubPresenceCol(); unsubPresenceCol=null; }
+    if(presenceInterval){ clearInterval(presenceInterval); presenceInterval=null; }
     CLOUD_ON = false;
     BUDGET_CODE = null;
-    localStorage.removeItem(CODE_KEY);
+    partnerLastSeen = null;
+  }
+  function writePresence(){
+    if(!CLOUD_ON || !BUDGET_CODE || !db) return;
+    setDoc(doc(db,"budgets",BUDGET_CODE,"presence",getDeviceId()), {
+      deviceId: getDeviceId(), lastSeen: Date.now()
+    }).catch(function(){});
+  }
+  function updatePresenceUI(){
+    var row = document.getElementById("presenceRow");
+    var txt = document.getElementById("presenceText");
+    if(!row || !txt) return;
+    if(!CLOUD_ON){ row.style.display = "none"; return; }
+    row.style.display = "flex";
+    if(partnerLastSeen===null){ txt.textContent = "No partner connected yet"; return; }
+    var ageMs = Date.now() - partnerLastSeen;
+    if(ageMs < 45000){ txt.textContent = "🟢 Partner active now"; }
+    else{
+      var mins = Math.round(ageMs/60000);
+      if(mins < 60) txt.textContent = "Partner last seen "+mins+"m ago";
+      else{
+        var hrs = Math.round(mins/60);
+        txt.textContent = hrs<48 ? ("Partner last seen "+hrs+"h ago") : "Partner last seen a while ago";
+      }
+    }
   }
   function revealAppFromCloud(){
     if(!state) return;
@@ -870,10 +1057,12 @@ function ensureAuth(){
     recompute();
     renderMain();
     renderHistory();
+    checkRecurring();
   }
   function cloudAddTransaction(amount, comment, category){
     return addDoc(collection(db,"budgets",BUDGET_CODE,"transactions"), {
-      amount: amount, comment: comment, category: category||null, date: todayISO(), timestamp: Date.now()
+      amount: amount, comment: comment, category: category||null, date: todayISO(), timestamp: Date.now(),
+      deviceId: getDeviceId()
     });
   }
   function cloudDeleteTransaction(id){
@@ -1138,6 +1327,28 @@ function ensureAuth(){
     }
   }
 
+  // ---------- real background push (requires VAPID_KEY + a deployed Cloud Function — see README) ----------
+  function registerPushToken(){
+    if(!pushReady || !CLOUD_ON || !BUDGET_CODE) return Promise.resolve();
+    return navigator.serviceWorker.ready.then(function(reg){
+      return getToken(fbMessaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+    }).then(function(token){
+      if(!token) return;
+      return setDoc(doc(db,"budgets",BUDGET_CODE,"devices",getDeviceId()), {
+        deviceId: getDeviceId(), token: token,
+        reminderEnabled: !!state.reminderEnabled, reminderTime: state.reminderTime||"09:00",
+        updatedAt: Date.now()
+      }, { merge: true });
+    }).catch(function(e){ console.warn("Push token registration failed", e); });
+  }
+  function syncDeviceReminderPrefs(){
+    if(!pushReady || !CLOUD_ON || !BUDGET_CODE) return;
+    setDoc(doc(db,"budgets",BUDGET_CODE,"devices",getDeviceId()), {
+      deviceId: getDeviceId(), reminderEnabled: !!state.reminderEnabled, reminderTime: state.reminderTime||"09:00",
+      updatedAt: Date.now()
+    }, { merge: true }).catch(function(){});
+  }
+
   function confirmEntry(){
     var amt = parseFloat(entryValue)||0;
     if(amt<=0){ closeEntry(); return; }
@@ -1221,8 +1432,11 @@ function ensureAuth(){
     document.getElementById("reminderSwitch").classList.toggle("on", !!state.reminderEnabled);
     document.getElementById("reminderTimeRow").style.display = state.reminderEnabled ? "flex" : "none";
     document.getElementById("reminderTimeInput").value = state.reminderTime || "09:00";
+    renderRecurringList();
     renderBudgetStats();
     showSyncUI();
+    var activeW = getActiveWallet();
+    document.getElementById("walletsRowSub").textContent = activeW ? ("Active: "+activeW.name+" · "+walletsIndex.length+" total") : "Switch or add another budget";
     document.getElementById("settingsPanel").classList.add("open");
   }
   function renderBudgetStats(){
@@ -1288,6 +1502,77 @@ function ensureAuth(){
     });
     box.innerHTML = html;
   }
+
+  // ---------- recurring expenses ----------
+  function renderRecurringList(){
+    var box = document.getElementById("recurringList");
+    var rules = (state.recurring||[]);
+    if(!rules.length){
+      box.innerHTML = '<div class="recurring-empty">No recurring expenses yet — e.g. rent, a subscription.</div>';
+      return;
+    }
+    var html = "";
+    rules.forEach(function(r){
+      var cat = r.category ? findCategory(r.category) : null;
+      html += '<div class="recurring-item" data-id="'+r.id+'">'+
+        '<div class="info"><b>'+state.currency+fmt(r.amount)+'</b> '+escapeHtml(r.label)+
+        '<div class="sub">Day '+r.dayOfMonth+' of each month'+(cat?' · '+cat.icon+' '+escapeHtml(cat.label):'')+'</div></div>'+
+        '<button data-del="'+r.id+'">Remove</button></div>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll("button[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){ removeRecurring(btn.dataset.del); });
+    });
+  }
+  function addRecurring(){
+    var label = prompt("What's it called? (e.g. Rent, Netflix)");
+    if(!label || !label.trim()) return;
+    var amountStr = prompt("Amount:");
+    var amount = parseFloat(amountStr);
+    if(!(amount>0)){ alert("Enter a valid amount."); return; }
+    var dayStr = prompt("Which day of the month (1–28)?", "1");
+    var day = parseInt(dayStr, 10);
+    if(!(day>=1 && day<=28)){ alert("Enter a day between 1 and 28 (to be safe across shorter months)."); return; }
+    var rule = { id:"r"+Date.now(), label:label.trim(), amount:amount, dayOfMonth:day, category:activeCategoryId||null, lastAppliedMonth:null };
+    state.recurring = (state.recurring||[]).concat([rule]);
+    if(CLOUD_ON){ cloudUpdateBudget({ recurring: state.recurring }).catch(function(){}); }
+    persist();
+    renderRecurringList();
+  }
+  function removeRecurring(id){
+    state.recurring = (state.recurring||[]).filter(function(r){ return r.id!==id; });
+    if(CLOUD_ON){ cloudUpdateBudget({ recurring: state.recurring }).catch(function(){}); }
+    persist();
+    renderRecurringList();
+  }
+  function checkRecurring(){
+    if(!state || !state.recurring || !state.recurring.length) return;
+    var now = new Date();
+    var ym = now.getFullYear()+"-"+pad(now.getMonth()+1);
+    var todayDay = now.getDate();
+    var changed = false;
+    state.recurring.forEach(function(r){
+      if(r.dayOfMonth===todayDay && r.lastAppliedMonth!==ym){
+        r.lastAppliedMonth = ym;
+        changed = true;
+        var note = "🔁 "+r.label;
+        if(CLOUD_ON){
+          cloudAddTransaction(r.amount, note, r.category||null).catch(function(){});
+        } else {
+          state.transactions.push({
+            id:"t"+Date.now()+Math.floor(Math.random()*1000),
+            amount:r.amount, comment:note, category:r.category||null, date:todayISO(), timestamp:Date.now()
+          });
+        }
+      }
+    });
+    if(changed){
+      if(CLOUD_ON){ cloudUpdateBudget({ recurring: state.recurring }).catch(function(){}); }
+      persist();
+      renderMain();
+      renderHistory();
+    }
+  }
   function closeSettings(){ document.getElementById("settingsPanel").classList.remove("open"); }
   function exportCsv(){
     var rows = [["Date","Time","Amount","Currency","Category","Note"]];
@@ -1308,7 +1593,107 @@ function ensureAuth(){
     setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
   }
 
-  // ---------- finish screen ----------
+  // ---------- past-period history ----------
+  function archiveCurrentPeriod(){
+    if(!state || !state.budget) return Promise.resolve();
+    var summary = {
+      budget: state.budget, currency: state.currency, spent: spentTotal(),
+      startDate: state.startDate, endDate: state.endDate,
+      transactionCount: state.transactions.length, archivedAt: Date.now()
+    };
+    if(CLOUD_ON && BUDGET_CODE){
+      return addDoc(collection(db,"budgets",BUDGET_CODE,"archive"), summary).catch(function(){});
+    }
+    var key = "groat_history_"+activeWalletId;
+    var list = [];
+    try{ list = JSON.parse(localStorage.getItem(key)||"[]"); }catch(e){}
+    list.unshift(summary);
+    try{ localStorage.setItem(key, JSON.stringify(list)); }catch(e){}
+    return Promise.resolve();
+  }
+  function openHistoryPanel(){
+    document.getElementById("historyPanel").classList.add("open");
+    var body = document.getElementById("historyPanelBody");
+    body.innerHTML = '<div class="recurring-empty">Loading…</div>';
+    var renderList = function(list){
+      if(!list.length){ body.innerHTML = '<div class="recurring-empty">No finished budgets yet — they\'ll show up here once a period ends.</div>'; return; }
+      var html = "";
+      list.forEach(function(p){
+        var diff = p.budget - p.spent;
+        var diffColor = diff<0 ? "var(--danger)" : "var(--good)";
+        html += '<div class="recurring-item" style="display:block;">'+
+          '<div class="info"><b>'+p.currency+fmt(p.spent)+'</b> of '+p.currency+fmt(p.budget)+
+          '<div class="sub">'+formatDayLabel(p.startDate)+' – '+formatDayLabel(p.endDate)+' · '+p.transactionCount+' expenses</div>'+
+          '<div class="sub" style="color:'+diffColor+'; margin-top:2px;">'+(diff<0?"Over by "+p.currency+fmt(Math.abs(diff)):"Left over "+p.currency+fmt(diff))+'</div></div></div>';
+      });
+      body.innerHTML = html;
+    };
+    if(CLOUD_ON && BUDGET_CODE){
+      getDocs(query(collection(db,"budgets",BUDGET_CODE,"archive"), orderBy("archivedAt","desc"), limit(24)))
+        .then(function(snap){
+          var list = [];
+          snap.forEach(function(d){ list.push(d.data()); });
+          renderList(list);
+        }).catch(function(){ body.innerHTML = '<div class="recurring-empty">Couldn\'t load history — check your connection.</div>'; });
+    } else {
+      var key = "groat_history_"+activeWalletId;
+      var list = [];
+      try{ list = JSON.parse(localStorage.getItem(key)||"[]"); }catch(e){}
+      renderList(list);
+    }
+  }
+  // ---------- wallets panel ----------
+  function renderWalletsList(){
+    var box = document.getElementById("walletsListBox");
+    if(!walletsIndex.length){ box.innerHTML = '<div class="recurring-empty">No wallets yet.</div>'; return; }
+    var html = "";
+    walletsIndex.forEach(function(w){
+      var isActive = w.id===activeWalletId;
+      var modeLabel = w.mode==="cloud" ? "Shared · "+w.code : "This device only";
+      html += '<div class="recurring-item" data-wallet="'+w.id+'" style="'+(isActive?'border:1.5px solid var(--accent);':'')+' cursor:pointer;">'+
+        '<div class="info"><b>'+escapeHtml(w.name)+'</b>'+(isActive?' · active':'')+
+        '<div class="sub">'+modeLabel+'</div></div>'+
+        '<div style="display:flex; gap:6px;">'+
+        '<button data-rename="'+w.id+'" style="color:var(--text-dim);">Rename</button>'+
+        (walletsIndex.length>1 ? '<button data-remove="'+w.id+'">Remove</button>' : '')+
+        '</div></div>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll("[data-wallet]").forEach(function(row){
+      row.addEventListener("click", function(e){
+        if(e.target.closest("button")) return;
+        switchToWallet(row.dataset.wallet);
+      });
+    });
+    box.querySelectorAll("button[data-rename]").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var w = walletsIndex.find(function(x){return x.id===btn.dataset.rename;});
+        var n = prompt("Rename wallet:", w?w.name:"");
+        if(n && n.trim()){ renameWallet(btn.dataset.rename, n.trim()); renderWalletsList(); }
+      });
+    });
+    box.querySelectorAll("button[data-remove]").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var id = btn.dataset.remove;
+        if(!confirm("Remove this wallet from this device? This only forgets it here — shared data on Firestore, if any, isn't deleted.")) return;
+        var wasActive = id===activeWalletId;
+        removeWallet(id);
+        renderWalletsList();
+        if(wasActive){
+          activeWalletId = walletsIndex.length ? walletsIndex[0].id : null;
+          saveWalletsIndex();
+          unsubscribeCloud();
+          state = null;
+          document.getElementById("mainScreen").style.display = "none";
+          document.getElementById("finishScreen").style.display = "none";
+          loadActiveWallet();
+        }
+      });
+    });
+  }
+
   function showFinish(){
     var totalSpent = spentTotal();
     var diff = state.budget - totalSpent;
@@ -1353,6 +1738,7 @@ function ensureAuth(){
   }
   function showOnboard(){
     document.getElementById("onboard").style.display = "flex";
+    document.getElementById("choiceCancelAdd").style.display = addingWallet ? "block" : "none";
     if(cloudReady){
       obShowStep("obChoice");
     } else {
@@ -1367,6 +1753,7 @@ function ensureAuth(){
     showSyncUI();
     renderMain();
     renderHistory();
+    checkRecurring();
   }
   function startLocalBudget(budget, currency, endDateISO){
     var start = todayISO();
@@ -1376,6 +1763,7 @@ function ensureAuth(){
       transactions: [],
       categories: DEFAULT_CATEGORIES.slice(),
       rollover: false,
+      recurring: [],
       dayStartBudget: budget/daysBetweenInclusive(start,endDateISO),
       dayStartDate: start,
       theme: (state && state.theme) || "light",
@@ -1390,6 +1778,23 @@ function ensureAuth(){
     // settings
     document.getElementById("settingsBtn").addEventListener("click", openSettings);
     document.getElementById("settingsBack").addEventListener("click", closeSettings);
+    document.getElementById("pastBudgetsRow").addEventListener("click", openHistoryPanel);
+    document.getElementById("historyBack").addEventListener("click", function(){
+      document.getElementById("historyPanel").classList.remove("open");
+    });
+    document.getElementById("walletsRow").addEventListener("click", function(){
+      renderWalletsList();
+      document.getElementById("walletsPanel").classList.add("open");
+    });
+    document.getElementById("walletsBack").addEventListener("click", function(){
+      document.getElementById("walletsPanel").classList.remove("open");
+    });
+    document.getElementById("addWalletBtn").addEventListener("click", function(){
+      addingWallet = true;
+      document.getElementById("walletsPanel").classList.remove("open");
+      document.getElementById("settingsPanel").classList.remove("open");
+      showOnboard();
+    });
     document.getElementById("themeSwitch").addEventListener("click", function(){
       state.theme = state.theme==="light" ? "dark" : "light";
       persist(); applyTheme();
@@ -1401,6 +1806,7 @@ function ensureAuth(){
       persist();
     });
     document.getElementById("exportCsvRow").addEventListener("click", exportCsv);
+    document.getElementById("addRecurringBtn").addEventListener("click", addRecurring);
     document.getElementById("reminderSwitch").addEventListener("click", function(){
       if(!state.reminderEnabled){
         if(!notificationsSupported()){ alert("Notifications aren't supported in this browser."); return; }
@@ -1410,6 +1816,7 @@ function ensureAuth(){
             document.getElementById("reminderSwitch").classList.add("on");
             document.getElementById("reminderTimeRow").style.display="flex";
             persist();
+            registerPushToken();
           } else {
             alert("Notifications were blocked — enable them in your browser's site settings to use reminders.");
           }
@@ -1419,12 +1826,14 @@ function ensureAuth(){
         document.getElementById("reminderSwitch").classList.remove("on");
         document.getElementById("reminderTimeRow").style.display="none";
         persist();
+        syncDeviceReminderPrefs();
       }
     });
     document.getElementById("reminderTimeInput").addEventListener("change", function(){
       state.reminderTime = this.value;
       state.lastReminderDate = null;
       persist();
+      syncDeviceReminderPrefs();
     });
     document.getElementById("tipDismiss").addEventListener("click", function(){
       state.seenTip = true;
@@ -1466,6 +1875,8 @@ function ensureAuth(){
     document.getElementById("leaveSyncBtn").addEventListener("click", function(){
       if(!confirm("Unlink this device from the shared budget? You'll keep a local copy of the current data, but it won't stay in sync anymore.")) return;
       unsubscribeCloud();
+      var w = getActiveWallet();
+      if(w){ w.mode = "local"; delete w.code; saveWalletsIndex(); }
       showSyncUI();
       closeSettings();
     });
@@ -1483,6 +1894,11 @@ function ensureAuth(){
       pendingChoice = "local";
       obShowStep("obForm");
     });
+    document.getElementById("choiceCancelAdd").addEventListener("click", function(){
+      addingWallet = false;
+      document.getElementById("onboard").style.display = "none";
+      document.getElementById("walletsPanel").classList.add("open");
+    });
     document.getElementById("choiceJoin").addEventListener("click", function(){
       document.getElementById("joinError").style.display = "none";
       document.getElementById("joinCode").value = "";
@@ -1494,6 +1910,9 @@ function ensureAuth(){
       if(code.length<4){ alert("Enter the code your partner gave you."); return; }
       obShowStep("obLoading");
       joinSharedBudget(code).then(function(){
+        var name = promptWalletName("Shared budget");
+        addWallet({ id:"cloud_"+code, name:name, mode:"cloud", code:code });
+        addingWallet = false;
         subscribeCloud(code);
         // revealAppFromCloud() fires once the first snapshot arrives
       }).catch(function(err){
@@ -1537,6 +1956,9 @@ function ensureAuth(){
         obShowStep("obLoading");
         awaitingShareConfirm = true;
         createSharedBudget(budget, currency, endISO).then(function(code){
+          var name = promptWalletName("Shared budget");
+          addWallet({ id:"cloud_"+code, name:name, mode:"cloud", code:code });
+          addingWallet = false;
           subscribeCloud(code);
           document.getElementById("shareCodeVal").textContent = code;
           obShowStep("obShare");
@@ -1546,6 +1968,10 @@ function ensureAuth(){
           obShowStep("obForm");
         });
       } else {
+        var localId = "local_"+Date.now();
+        var localName = promptWalletName("My Budget");
+        addWallet({ id: localId, name: localName, mode: "local" });
+        addingWallet = false;
         startLocalBudget(budget, currency, endISO);
       }
     });
@@ -1662,11 +2088,13 @@ function ensureAuth(){
     document.getElementById("finNewBudget").addEventListener("click", function(){
       if(confirm("Start a new budget? This leaves the current one behind.")){
         var leftover = state.rollover ? Math.max(0, state.budget - spentTotal()) : 0;
-        unsubscribeCloud();
-        document.getElementById("finishScreen").style.display="none";
-        document.getElementById("obBudget").value = leftover>0 ? leftover.toFixed(2) : "";
-        pendingChoice = "local";
-        showOnboard();
+        archiveCurrentPeriod().then(function(){
+          unsubscribeCloud();
+          document.getElementById("finishScreen").style.display="none";
+          document.getElementById("obBudget").value = leftover>0 ? leftover.toFixed(2) : "";
+          pendingChoice = "local";
+          showOnboard();
+        });
       }
     });
   }
@@ -1680,17 +2108,16 @@ function ensureAuth(){
   }
 
   // ---------- init ----------
-  async function init(){
-    buildGrain();
-    addFab();
-    wire();
-
-    setInterval(checkDailyReminder, 60000);
-    document.addEventListener("visibilitychange", function(){
-      if(document.visibilityState==="visible") checkDailyReminder();
-    });
-
-    if(cloudReady && BUDGET_CODE){
+  async function loadActiveWallet(){
+    var w = getActiveWallet();
+    if(!w){
+      state = {theme:"light"};
+      applyTheme();
+      showOnboard();
+      return;
+    }
+    if(w.mode==="cloud" && cloudReady){
+      BUDGET_CODE = w.code;
       // Show whatever we already have locally right away — instant, and correct
       // even fully offline. The live listener below then silently takes over
       // the moment a connection (or the Firestore offline cache) is available.
@@ -1706,16 +2133,14 @@ function ensureAuth(){
       }
       try{
         await ensureAuth();
-        subscribeCloud(BUDGET_CODE);
+        subscribeCloud(w.code);
       }catch(e){
-        // No connection and no cached auth session — nothing more we can do
-        // until it's back online. If we also had nothing cached, send them
-        // to onboarding rather than leaving a spinner up forever.
         if(!cached || !cached.budget) showOnboard();
       }
       return;
     }
 
+    // local wallet
     state = await restore();
     if(state && state.budget){
       applyTheme();
@@ -1725,12 +2150,41 @@ function ensureAuth(){
         document.getElementById("mainScreen").style.display="block";
         showSyncUI();
         renderMain(); renderHistory();
+        checkRecurring();
       }
     } else {
       state = {theme:"light"};
       applyTheme();
       showOnboard();
     }
+  }
+
+  function switchToWallet(id){
+    if(id===activeWalletId){ document.getElementById("walletsPanel").classList.remove("open"); return; }
+    unsubscribeCloud();
+    activeWalletId = id;
+    saveWalletsIndex();
+    state = null;
+    document.getElementById("walletsPanel").classList.remove("open");
+    document.getElementById("settingsPanel").classList.remove("open");
+    document.getElementById("mainScreen").style.display = "none";
+    document.getElementById("finishScreen").style.display = "none";
+    loadActiveWallet();
+  }
+
+  async function init(){
+    buildGrain();
+    addFab();
+    wire();
+
+    migrateLegacyIfNeeded();
+
+    setInterval(function(){ checkDailyReminder(); checkRecurring(); }, 60000);
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState==="visible") checkDailyReminder();
+    });
+
+    await loadActiveWallet();
   }
   document.addEventListener("DOMContentLoaded", function(){ init(); });
 
