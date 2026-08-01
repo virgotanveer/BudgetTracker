@@ -121,10 +121,20 @@ exports.dailyReminder = onSchedule("every 15 minutes", async () => {
       spentTotal += v.amount;
       if (v.date === today) spentToday += v.amount;
     });
-    const daysLeft = Math.max(daysBetweenInclusive(today, budget.endDate), 1);
-    const remainingOverall = budget.budget - (spentTotal - spentToday);
-    const dayBudget = remainingOverall / daysLeft;
-    const remainingToday = dayBudget - spentToday;
+
+    // Prefer the value the app itself has already established for today (kept in
+    // sync with the client via the same atomic transaction) so the push notification
+    // never disagrees with what's on screen. Only compute our own as a fallback for
+    // the rare case nobody's opened the app yet today.
+    let remainingToday;
+    if (budget.dayStartDate === today && typeof budget.dayStartBudget === "number") {
+      remainingToday = budget.dayStartBudget - spentToday;
+    } else {
+      const daysLeft = Math.max(daysBetweenInclusive(today, budget.endDate), 1);
+      const remainingOverall = budget.budget - (spentTotal - spentToday);
+      const dayBudget = remainingOverall / daysLeft;
+      remainingToday = dayBudget - spentToday;
+    }
     const currency = budget.currency || "$";
 
     sends.push(

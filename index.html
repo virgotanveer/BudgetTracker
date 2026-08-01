@@ -725,7 +725,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   initializeFirestore, persistentLocalCache, persistentSingleTabManager,
   doc, getDoc, setDoc, updateDoc, onSnapshot, collection, addDoc, deleteDoc,
-  getDocs, query, orderBy, limit
+  getDocs, query, orderBy, limit, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
@@ -733,7 +733,7 @@ import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12
 // For real background push (works even with the app closed) you also need a VAPID key:
 // Firebase console → Project settings → Cloud Messaging → Web Push certificates → generate one.
 // Leave as-is and push notifications simply stay foreground-only (see README).
-const VAPID_KEY = "YOUR_VAPID_KEY";
+const VAPID_KEY = "BPPuG43o5E7FW-nqV8O1qHUFNCXHviv1CYXtiFdlx-75ybBL1OncVcBns9dDypM_2IyG8vHzl6wckQk69EwboNM";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCpGRzE6HJzUe_feiyoYCgpA4ugyIJJB2o",
@@ -980,11 +980,21 @@ function ensureAuth(){
       state.recurring = d.recurring || [];
       if(!state.theme) state.theme = "light";
       if(!state.transactions) state.transactions = [];
-      if(!state.dayStartDate) state.dayStartDate = "";
+      var tISO = todayISO();
+      if(d.dayStartDate === tISO && typeof d.dayStartBudget === "number"){
+        // Someone (maybe this device, maybe the partner's) already established
+        // today's shared number — adopt it as-is, never compute our own.
+        state.dayStartDate = d.dayStartDate;
+        state.dayStartBudget = d.dayStartBudget;
+        state._dayStartConfirmedFor = tISO;
+      } else if(!state.dayStartDate){
+        state.dayStartDate = "";
+      }
       localSave();
       setSyncStatus("Synced live");
       showSyncUI();
       if(!awaitingShareConfirm) revealAppFromCloud();
+      recompute();
     }, function(){ setSyncStatus("Sync error — check connection"); });
 
     unsubTxnCol = onSnapshot(collection(db,"budgets",code,"transactions"), function(snap){
@@ -996,6 +1006,9 @@ function ensureAuth(){
       if(!state) state = {};
       state.transactions = arr;
       localSave();
+      // Fresh, authoritative transaction data just arrived — safe to try establishing
+      // today's shared number now if nobody has yet (recompute() no-ops otherwise).
+      recompute();
       if(document.getElementById("mainScreen").style.display==="block"){ renderMain(); renderHistory(); checkRecurring(); }
     }, function(){ setSyncStatus("Sync error — check connection"); });
 
@@ -1096,12 +1109,49 @@ function ensureAuth(){
       return;
     }
     if(state.dayStartDate !== tISO){
+      // Provisional value so something reasonable shows immediately (and the only
+      // thing that happens at all for local, single-device wallets). For cloud
+      // wallets this may get superseded moments later by establishSharedDayStart,
+      // once every device converges on the same authoritative number below.
       var remaining = state.budget - spentTotal();
       var daysLeft = daysLeftFrom(tISO);
       state.dayStartBudget = daysLeft>0 ? remaining/daysLeft : remaining;
       state.dayStartDate = tISO;
       persist();
     }
+    if(CLOUD_ON && state._dayStartConfirmedFor !== tISO){
+      establishSharedDayStart(tISO);
+    }
+  }
+  // Two devices opening the app at different moments used to each cache their own
+  // "today's budget" locally, based on whatever the remaining budget happened to be
+  // at that exact moment — if a partner's expense synced in between, the two devices
+  // would permanently disagree on the day's number. This makes the value canonical:
+  // whichever device gets here first, atomically, wins for the whole day, and every
+  // other device just adopts that same number rather than computing its own.
+  function establishSharedDayStart(tISO){
+    if(!db || !BUDGET_CODE) return;
+    var budgetRef = doc(db,"budgets",BUDGET_CODE);
+    runTransaction(db, function(tx){
+      return tx.get(budgetRef).then(function(snap){
+        var d = snap.exists() ? snap.data() : {};
+        if(d.dayStartDate === tISO && typeof d.dayStartBudget === "number"){
+          return { dayStartBudget: d.dayStartBudget, dayStartDate: d.dayStartDate };
+        }
+        var remaining = (typeof d.budget === "number" ? d.budget : state.budget) - spentTotal();
+        var daysLeft = daysLeftFrom(tISO);
+        var computed = daysLeft>0 ? remaining/daysLeft : remaining;
+        tx.update(budgetRef, { dayStartBudget: computed, dayStartDate: tISO });
+        return { dayStartBudget: computed, dayStartDate: tISO };
+      });
+    }).then(function(result){
+      if(!result) return;
+      state.dayStartBudget = result.dayStartBudget;
+      state.dayStartDate = result.dayStartDate;
+      state._dayStartConfirmedFor = tISO;
+      localSave();
+      renderMain();
+    }).catch(function(e){ console.warn("establishSharedDayStart failed", e); });
   }
   function todayRemaining(){
     return state.dayStartBudget - spentOn(todayISO());
@@ -2179,7 +2229,10 @@ function ensureAuth(){
 
     migrateLegacyIfNeeded();
 
-    setInterval(function(){ checkDailyReminder(); checkRecurring(); }, 60000);
+    setInterval(function(){
+      if(state && state.budget) renderMain();
+      checkDailyReminder(); checkRecurring();
+    }, 60000);
     document.addEventListener("visibilitychange", function(){
       if(document.visibilityState==="visible") checkDailyReminder();
     });
