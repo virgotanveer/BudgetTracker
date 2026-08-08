@@ -348,6 +348,27 @@
   .ring-days{ font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:700; margin-top:4px; }
   .ring-lbl{ font-size:9px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em; }
 
+  /* ---------- period-ended screen extras ---------- */
+  .confetti-circle{
+    flex:none; width:88px; height:88px; border-radius:50%; background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center; font-size:34px;
+  }
+  .minmax-row{ display:flex; gap:12px; margin-bottom:14px; }
+  .minmax-card{ flex:1; border-radius:20px; padding:16px; color:#F5F0FF; min-width:0; }
+  .minmax-card.min{ background:#2B4FC7; }
+  .minmax-card.max{ background:#A22B4C; }
+  .minmax-card .amt{ font-family:'Space Grotesk',sans-serif; font-size:21px; font-weight:700; }
+  .minmax-card .lbl{ font-size:11.5px; opacity:.85; margin:2px 0 12px; }
+  .minmax-card .meta{ font-size:11px; opacity:.85; }
+  .minmax-card .meta .cat{ display:flex; align-items:center; gap:5px; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .total-spend-row{
+    display:flex; align-items:center; justify-content:space-between; background:var(--surface-2);
+    border-radius:999px; padding:16px 20px; margin-bottom:16px; cursor:pointer;
+  }
+  .total-spend-row > div{ display:flex; flex-direction:column; align-items:center; flex:1; }
+  .total-spend-row b{ font-family:'Space Grotesk',sans-serif; font-size:18px; }
+  .total-spend-row span{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
+
   .pace-row{
     display:flex; align-items:center; gap:8px; justify-content:center; font-size:12px; color:var(--text-dim);
     padding:12px 4px; font-weight:600;
@@ -375,7 +396,18 @@
   .recurring-empty{ font-size:12.5px; color:var(--text-faint); margin-top:10px; }
 
   /* ---------- finish screen ---------- */
-  .finish{ position:absolute; inset:0; z-index:25; background:var(--bg); display:flex; flex-direction:column; padding:8vh 26px 26px; overflow-y:auto; }
+  .finish{
+    position:absolute; inset:0; z-index:25; background:var(--bg); display:flex; flex-direction:column;
+    padding:8vh 26px 26px; overflow-y:auto; overflow-x:hidden;
+  }
+  .finish::before{
+    content:""; position:absolute; top:-10%; left:-20%; width:140%; height:34vh; z-index:-1;
+    background:
+      radial-gradient(circle at 20% 20%, var(--surface-2) 0%, transparent 40%),
+      radial-gradient(circle at 70% 10%, var(--surface-3) 0%, transparent 35%),
+      radial-gradient(circle at 45% 45%, var(--surface-2) 0%, transparent 45%);
+    opacity:.7; pointer-events:none;
+  }
   .finish h1{ font-family:'Baloo 2',sans-serif; font-size:28px; margin:0 0 4px; }
   .finish p{ color:var(--text-dim); font-size:14px; margin:0 0 30px; }
   .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:26px; }
@@ -671,17 +703,39 @@
 
   <!-- FINISH SCREEN -->
   <div class="finish" id="finishScreen">
-    <h1>Period finished</h1>
-    <p id="finishRange">Here's how it went.</p>
-    <div class="stat-grid">
-      <div class="stat-card"><div class="val" id="finBudget">0</div><div class="lbl">Total budget</div></div>
-      <div class="stat-card"><div class="val" id="finSpent">0</div><div class="lbl">Total spent</div></div>
-      <div class="stat-card"><div class="val" id="finAvg">0</div><div class="lbl">Avg / day</div></div>
-      <div class="stat-card"><div class="val" id="finDiff">0</div><div class="lbl">Left over</div></div>
+    <h1>Period ended</h1>
+    <p id="finishRange">Here are the statistics for this period.</p>
+
+    <div class="timeline-card" style="margin:0 0 14px;">
+      <div class="timeline-amt" id="finBudget">0</div>
+      <div class="timeline-lbl">Starting budget</div>
+      <div class="timeline-track">
+        <span id="finStartDate">–</span>
+        <div class="timeline-line"><span class="timeline-days" id="finDaysCount">0 days</span></div>
+        <span id="finEndDate">–</span>
+      </div>
     </div>
-    <div class="field-label">Daily spending</div>
-    <div class="bars" id="finBars"></div>
-    <button class="primary-btn" id="finNewBudget">Start a new budget</button>
+
+    <div style="display:flex; gap:12px; align-items:stretch; margin-bottom:14px;">
+      <div class="blob-card" id="finBlobCard" style="flex:1; margin-top:0;">
+        <div class="blob-fill" id="finBlobFill" style="width:0%"></div>
+        <div class="blob-content">
+          <div class="blob-amt" id="finLeftAmt">0</div>
+          <div class="blob-lbl">Left</div>
+        </div>
+        <div class="blob-pct" id="finLeftPct">0% of budget</div>
+      </div>
+      <div class="confetti-circle" id="finConfetti">🎉</div>
+    </div>
+
+    <div class="minmax-row" id="finMinMaxRow"></div>
+
+    <div class="total-spend-row" id="finTotalRow">
+      <div><b id="finTxnCount">0</b><span>Total spending</span></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    </div>
+
+    <button class="primary-btn" id="finNewBudget">Set up a new budget</button>
   </div>
 
   <!-- POPOVER for editing/deleting a transaction -->
@@ -1745,37 +1799,44 @@ function ensureAuth(){
   }
 
   function showFinish(){
+    var curSym = state.currency;
     var totalSpent = spentTotal();
-    var diff = state.budget - totalSpent;
-    document.getElementById("finBudget").textContent = state.currency+fmt(state.budget);
-    document.getElementById("finSpent").textContent = state.currency+fmt(totalSpent);
-    var totalDays = daysBetweenInclusive(state.startDate,state.endDate);
-    document.getElementById("finAvg").textContent = state.currency+fmt(totalSpent/totalDays);
-    var diffEl = document.getElementById("finDiff");
-    diffEl.textContent = (diff<0?"-":"")+state.currency+fmt(Math.abs(diff));
-    diffEl.style.color = diff<0 ? "var(--danger)" : "var(--good)";
-    document.getElementById("finishRange").textContent = formatDayLabel(state.startDate)+" – "+formatDayLabel(state.endDate);
+    var remaining = state.budget - totalSpent;
+    var totalDays = daysBetweenInclusive(state.startDate, state.endDate);
 
-    var barsHtml = "";
-    var maxDay = 1;
-    var dayVals = [];
-    var d = parseISO(state.startDate);
-    var end = parseISO(state.endDate);
-    while(d<=end){
-      var iso = toISO(d);
-      var v = spentOn(iso);
-      dayVals.push(v);
-      if(v>maxDay) maxDay=v;
-      d.setDate(d.getDate()+1);
+    document.getElementById("finBudget").textContent = curSym+fmt(state.budget);
+    document.getElementById("finStartDate").textContent = formatDayLabel(state.startDate);
+    document.getElementById("finEndDate").textContent = formatDayLabel(state.endDate);
+    document.getElementById("finDaysCount").textContent = totalDays+" days";
+    document.getElementById("finishRange").textContent = "Here are the statistics for this period.";
+
+    var pct = state.budget>0 ? Math.max(0, Math.min(100, (remaining/state.budget)*100)) : 0;
+    document.getElementById("finBlobFill").style.width = pct+"%";
+    document.getElementById("finLeftAmt").textContent = curSym+fmt(remaining);
+    document.getElementById("finLeftPct").textContent = Math.round(pct)+"% of budget";
+    document.getElementById("finConfetti").textContent = remaining>=0 ? "🎉" : "😅";
+
+    var txns = state.transactions;
+    var mmBox = document.getElementById("finMinMaxRow");
+    if(!txns.length){
+      mmBox.innerHTML = '';
+    } else {
+      var minT = txns[0], maxT = txns[0];
+      txns.forEach(function(t){ if(t.amount<minT.amount) minT=t; if(t.amount>maxT.amount) maxT=t; });
+      mmBox.innerHTML =
+        '<div class="minmax-card min"><div class="amt">'+curSym+fmt(minT.amount)+'</div><div class="lbl">Minimum spend</div>'+
+          '<div class="meta">'+txnTimeLabel(minT)+'<div class="cat">🏷️ '+(minT.comment?escapeHtml(minT.comment):'No note')+'</div></div></div>'+
+        '<div class="minmax-card max"><div class="amt">'+curSym+fmt(maxT.amount)+'</div><div class="lbl">Maximum spending</div>'+
+          '<div class="meta">'+txnTimeLabel(maxT)+'<div class="cat">🏷️ '+(maxT.comment?escapeHtml(maxT.comment):'No note')+'</div></div></div>';
     }
-    var avgDay = state.budget/totalDays;
-    dayVals.forEach(function(v){
-      var h = Math.max(3,(v/maxDay)*116);
-      barsHtml += '<div class="bar'+(v>avgDay?' over':'')+'" style="height:'+h+'px;"></div>';
-    });
-    document.getElementById("finBars").innerHTML = barsHtml;
+    document.getElementById("finTxnCount").textContent = txns.length;
+
     document.getElementById("mainScreen").style.display="none";
     document.getElementById("finishScreen").style.display="flex";
+  }
+  function txnTimeLabel(t){
+    var d = new Date(t.timestamp);
+    return formatDayLabel(t.date)+" "+pad(d.getHours())+":"+pad(d.getMinutes());
   }
 
   // ---------- onboarding ----------
@@ -2048,6 +2109,7 @@ function ensureAuth(){
     document.getElementById("sheetHandleWrap").addEventListener("click", openSheet);
     document.getElementById("closeSheet").addEventListener("click", closeSheetFn);
     document.getElementById("sheetDragHandle").addEventListener("click", closeSheetFn);
+    document.getElementById("finTotalRow").addEventListener("click", openSheet);
 
     // simple swipe up/down support
     var touchStartY=null;
